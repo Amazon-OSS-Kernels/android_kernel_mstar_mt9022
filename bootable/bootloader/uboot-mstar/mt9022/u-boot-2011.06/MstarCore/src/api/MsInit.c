@@ -432,7 +432,13 @@ int dtbo_dvfs_selector(int* id, int *rev)
 
     if (!idme_get_var_external("config_name", config_name_buf, sizeof(config_name_buf)-1))
     {
-        if ((strstr(config_name_buf, "montana") != NULL) || (strstr(config_name_buf, "ABC") != NULL))
+        if ((strstr(config_name_buf, "nevada") != NULL) || (strstr(config_name_buf, "ABC_l") != NULL))
+        {
+            printf("This is Nevada/ABC_L PCB \n");
+            *id = 3;
+            *rev = 0;
+        }
+        else if ((strstr(config_name_buf, "montana") != NULL) || (strstr(config_name_buf, "ABC") != NULL))
         {
             printf("This is Montana/ABC PCB \n");
             *id = 1;
@@ -442,12 +448,6 @@ int dtbo_dvfs_selector(int* id, int *rev)
         {
             printf("This is Santa PCB \n");
             *id = 2;
-            *rev = 0;
-        }
-        else if (strstr(config_name_buf, "nevada") != NULL)
-        {
-            printf("This is Nevada PCB \n");
-            *id = 3;
             *rev = 0;
         }
         else
