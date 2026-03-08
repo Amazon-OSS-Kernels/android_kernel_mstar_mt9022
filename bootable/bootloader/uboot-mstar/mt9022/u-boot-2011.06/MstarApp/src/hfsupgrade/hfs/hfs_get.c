@@ -246,7 +246,7 @@ static void hfs_get_response_process_header(void *data, int len)
     if ((find = strstr(header, HTTP_HEADER_NEWLINE)) != NULL && strstr(header, HTTP_RESPONSE_CODE_OK) == NULL)
     {
         char code[4] = {0};
-        sscanf(header, "HTTP/%*s %s", &code);
+        sscanf(header, "HTTP/%*s %3s", &code);
         printf("\n*** Warning: HTTP Response Code:%s", code);
 
         char message[64] = {0};
@@ -255,7 +255,21 @@ static void hfs_get_response_process_header(void *data, int len)
         {
             int start = (int) p1 + 3 + 1; // lef of errCode:3, space:1
             int offset = (int) find - start;
-            strncpy(message, (void *) start, offset);
+            if (offset < 0)
+            {
+                m_err = HFS_ERR_HTTP_ERROR;
+                return;
+            }
+            else if (offset >= sizeof(message))
+            {
+                strncpy(message, (void *) start, sizeof(message) - 1);
+                message[sizeof(message) - 1] = '\0';
+            }
+            else
+            {
+                strncpy(message, (void *) start, offset);
+                message[offset] = '\0';
+            }
             printf(", Message:%s", message);
         }
 

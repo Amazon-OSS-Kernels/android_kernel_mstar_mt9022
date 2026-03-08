@@ -1727,7 +1727,32 @@ BootRom_ReadEfuse_EthAtopLoop:
     and         r4, r0, #(0x1F << 10)
     lsr         r4, r4, #10
     orr         r2, r2, r4
+    // offset start {
+    and         r4, r2, #0x10
+    cmp         r4, #0x10
+    beq         _local_minus
+    add         r2, r2, #0x01
+    and         r4, r2, #0x10
+    cmp         r4, #0x10
+    bne         _local_store
+    ldr         r2, =0x0F
+    bl          _local_store
+_local_minus:
+    sub         r2, r2, #0x01
+    and         r4, r2, #0x10
+    cmp         r4, #0x10
+    beq         _local_store
+    and         r2, r2, #(0x01 << 0)
+    eor         r2, r2, #(0x01 << 0)
+    // offset end }
+_local_store:
     str         r2, [r1, #(0x68 << 1)]      //0x0034_68[4:0]
+
+// for montana eth 100t GCR_PH_SELR and GCR_PH_SELF to F4 start {
+    ldr         r1, =(MS_BUS_RIU_ADDR + (0x003400 << 1))
+    ldr         r2, =0xF4F4
+    str         r2, [r1, #(0xEE << 1)]      //0x0034_EE
+// for montana eth 100t end }
 
     //ETH_cur_10t
     ldr         r1, =(MS_BUS_RIU_ADDR + (0x003400 << 1))

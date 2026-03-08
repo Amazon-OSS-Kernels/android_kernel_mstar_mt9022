@@ -5137,6 +5137,12 @@ static void _msAPI_Scaler_SetPanelVCC(MS_BOOL bEnable)
 {
     if(bEnable)
     {
+#if (CONFIG_TV_CHIP==1)
+        if(is_quiescent_mode() && !isBootToRecovery()) {
+            printf("[%s] skip Panel_VCC_ON\n", __func__);
+            return 0;
+        }
+#endif
 #if defined (CONFIG_ONESN_ENABLE)
         OneSN_Panel_VCC_ON();
 #else
@@ -5158,6 +5164,11 @@ static void _msAPI_Scaler_SetPanelVCC(MS_BOOL bEnable)
 void MApi_PNL_En(MS_BOOL bPanelOn, MS_U16 u16PanelTiming)
 {
     //MS_U32 delayTime;
+    if(is_quiescent_mode() && !isBootToRecovery())
+    {
+        bPanelOn = FALSE;
+        printf("[%s %d] Force g_IPanel.Enable(panel data) = %d ...\r\n", __func__, __LINE__, bPanelOn);
+    }
 
     if(bPanelOn)
     {

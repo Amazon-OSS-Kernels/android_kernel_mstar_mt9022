@@ -2331,20 +2331,6 @@ static void cmd_flash(char *buffer, unsigned buffer_len)
     }
 
     snprintf(partition_name, buffer_len+1, buffer);
-
-    // For pre-burn image
-    if (!strcmp_l1("BURN", buffer))
-    {
-        // exmpl: mmc write 0x20200000 AF000 0x3200000
-        sprintf(tmpCmd, "mmc write 0x%08x %s 0x%08x",
-               download_addr, buffer+4, fb_download.received);
-
-        printf("\n%s\n", tmpCmd);
-        run_command(tmpCmd, 0);
-
-        return;
-    }
-
 #if defined(UFBL_FEATURE_UNLOCK)
     if (!strcmp_l1("unlock", buffer))
     {
@@ -2426,6 +2412,19 @@ static void cmd_flash(char *buffer, unsigned buffer_len)
     {
        fb_set_resp(kStatusError, "command not supported in lockdown");
        return;
+    }
+
+    // For pre-burn image
+    if (!strcmp_l1("BURN", buffer))
+    {
+        // exmpl: mmc write 0x20200000 AF000 0x3200000
+        sprintf(tmpCmd, "mmc write 0x%08x %s 0x%08x",
+               download_addr, buffer+4, fb_download.received);
+
+        printf("\n%s\n", tmpCmd);
+        run_command(tmpCmd, 0);
+
+        return;
     }
 
     if (!strcmp_l1("dl_addr", buffer))

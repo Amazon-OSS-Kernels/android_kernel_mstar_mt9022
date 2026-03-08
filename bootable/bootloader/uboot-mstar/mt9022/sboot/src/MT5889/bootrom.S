@@ -1478,7 +1478,7 @@ amzn_identifier:
     .ascii "YAMA"
 #if defined(CONFIG_MTK_BD_MT5889_M3V1_B2_S)
     // sboot version <LO, HI>
-    .byte 0x19, 0x00
+    .byte 0x1B, 0x00
     .ascii "MONT"
 #elif defined(CONFIG_MTK_BD_MT5889_M3V1_B2_S_SANTA)
     // sboot version <LO, HI>

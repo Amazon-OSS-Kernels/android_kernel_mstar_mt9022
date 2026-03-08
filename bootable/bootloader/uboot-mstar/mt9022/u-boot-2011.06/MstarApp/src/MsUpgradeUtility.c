@@ -1288,18 +1288,20 @@ int check_file_partition(char *upgradeFile,int *device, int *partition)
     char *ppart = NULL;
     int g_device_e = 0;
     int g_partition_e = 0;
+    unsigned long ul_temp = 0;
 
     UBOOT_TRACE("IN\n");
 
     pdev=getenv(USB_DEVICE);
     if(pdev)
     {
-        g_device = (int)simple_strtoul(pdev, NULL, 16);
-        if(g_device >= MAX_DEVICE)
+        ul_temp = simple_strtoul(pdev, NULL, 16);
+        if(ul_temp >= MAX_DEVICE)
         {
-            UBOOT_DEBUG("invalid USB specified specified [%d]\n", g_device);
+            UBOOT_DEBUG("invalid USB specified specified [%ld]\n", ul_temp);
             return -1;
         }
+        g_device = (int)ul_temp;
         g_device_e = g_device + 1;
         UBOOT_INFO("USB device specified [%d]\n", g_device);
     }
@@ -1309,15 +1311,17 @@ int check_file_partition(char *upgradeFile,int *device, int *partition)
         g_device_e = MAX_DEVICE;
     }
 
+    ul_temp = 0;
     ppart=getenv(USB_PARTITION);
     if(ppart)
     {
-        g_partition = (int)simple_strtoul(ppart, NULL, 16);
-        if(g_partition >= MAX_PARTITION)
+        ul_temp = simple_strtoul(ppart, NULL, 16);
+        if(ul_temp >= MAX_PARTITION)
         {
-            UBOOT_DEBUG("invalid USB partition specified [%d]\n", g_partition);
+            UBOOT_DEBUG("invalid USB partition specified [%ld]\n", ul_temp);
             return -1;
         }
+        g_partition = (int)ul_temp;
         g_partition_e = g_partition+1;
         UBOOT_INFO("USB partition specified [%d]\n", g_partition);
     }

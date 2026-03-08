@@ -192,6 +192,14 @@ void SetPWM(const PWM_ChNum PWMPort, const U8 bPolPWM, const U32 Period, const U
         return ;
     }
 
+    if(is_quiescent_mode() && !isBootToRecovery())
+    {
+        MDrv_PWM_Oen(PWMPort, 1); /* Set 0 for output enable */
+        MDrv_PWM_DutyCycle(PWMPort, 0);
+        printf("[%s %d] skip pwm setting \r\n", __func__, __LINE__);
+        return ;
+    }
+
     MDrv_PWM_Oen(PWMPort, 0);    /* Set 0 for output enable */
     MDrv_PWM_DutyCycle(PWMPort, Duty);
     MDrv_PWM_Period(PWMPort, Period);
@@ -782,7 +790,16 @@ static void Init_TCON_Panel(void)
         if(TCON_VERSION==3)
         {
             _parseAndDump_TCON_bin(Dram_Addr,E_APIPNL_TCON_TAB_TYPE_PANEL_INFO); // verison 2 new panel table
-            _parseAndDump_TCON_bin(Dram_Addr,E_APIPNL_TCON_TAB_TYPE_POWER_SEQUENCE_ON);
+
+            if(!(is_quiescent_mode() && !isBootToRecovery()))
+            {
+                _parseAndDump_TCON_bin(Dram_Addr,E_APIPNL_TCON_TAB_TYPE_POWER_SEQUENCE_ON);
+            }
+            else
+            {
+                printf("[%s, %d] skip TCONLESS panel power seq setting \n", __func__, __LINE__);
+            }
+
 #if(CONFIG_ENABLE_PCID == 1)
             _parseAndDump_TCON_bin(Dram_Addr,E_APIPNL_TCON_TAB_TYPE_PCID);
 #endif
