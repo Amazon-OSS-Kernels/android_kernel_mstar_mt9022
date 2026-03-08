@@ -78,7 +78,9 @@
 #include <linux/leds.h>
 #include <linux/sign_of_life.h>
 
+#if defined(CONFIG_AMAZON_METRICS_LOG)
 #include <linux/metricslog.h>
+#endif
 
 static struct mutex lock;
 
@@ -124,13 +126,13 @@ typedef enum{
 	LED_BLINK_ARBITRARY_VALUE_1_abc123, //37
 	LED_BLINK_ARBITRARY_VALUE_2_abc123,
 	LED_RGB32K3_PERCENTAGE, //39
-	LED_ON_abc123,
-	LED_OFF_abc123,
-	LED_BREATH_abc123,
-	LED_KEEP_BLINK_abc123,
-	LED_BLINK_ONCE_AND_OFF_abc123,
-	LED_BLINK_ONCE_AND_ON_abc123,
-	LED_ON_PERCENTAGE_abc123, //46
+	LED_ON_NEVADA,
+	LED_OFF_NEVADA,
+	LED_BREATH_NEVADA,
+	LED_KEEP_BLINK_NEVADA,
+	LED_BLINK_ONCE_AND_OFF_NEVADA,
+	LED_BLINK_ONCE_AND_ON_NEVADA,
+	LED_ON_PERCENTAGE_NEVADA, //46
 } LED_CONTROL;
 
 #define INVALID_MBXCLASS(mbxClass)  (mbxClass >= E_MBX_CLASS_MAX)
@@ -171,14 +173,14 @@ typedef enum{
 #define LED_PWMGPIO_HRGB32K3        0x70
 
 /* New command for support Nedvada */
-#define LED_PWMGPIO_LIGHT_abc123             0xE0
-#define LED_PWMGPIO_DARK_abc123              0xE1
-#define LED_PWMGPIO_BREATH_abc123            0xE2
-#define LED_PWMGPIO_FLICKER_abc123           0xE3
-#define LED_PWMGPIO_FLICKER_POWERON_abc123 0xE4
-#define LED_PWMGPIO_LIGHT_PERCENTAGE_abc123     0xE5
-#define LED_PWMGPIO_BLINK_ONCE_AND_OFF_abc123     0xE6
-#define LED_PWMGPIO_BLINK_ONCE_AND_ON_abc123     0xE7
+#define LED_PWMGPIO_LIGHT_NEVADA             0xE0
+#define LED_PWMGPIO_DARK_NEVADA              0xE1
+#define LED_PWMGPIO_BREATH_NEVADA            0xE2
+#define LED_PWMGPIO_FLICKER_NEVADA           0xE3
+#define LED_PWMGPIO_FLICKER_POWERON_NEVADA 0xE4
+#define LED_PWMGPIO_LIGHT_PERCENTAGE_NEVADA     0xE5
+#define LED_PWMGPIO_BLINK_ONCE_AND_OFF_NEVADA     0xE6
+#define LED_PWMGPIO_BLINK_ONCE_AND_ON_NEVADA     0xE7
 
 #define E_PM_CMDIDX_ACK_51ToARM 0x31  /*Need to double confirm this once get the RT_PM source code */
 
@@ -186,7 +188,7 @@ typedef enum{
 #define LED_2_CTRL_FLAG 0x0200
 #define LED_1_CTRL_OFF_FLAG_abc123 0x0400
 #define LED_2_CTRL_OFF_FLAG_abc123 0x0800
-#define LED_1_CTRL_FLAG_abc123 0x1000
+#define LED_1_CTRL_FLAG_NEVADA 0x1000
 
 #define STANDBY_LED_ARG "standby_led="
 
@@ -211,6 +213,8 @@ static MS_BOOL bReceived;
 static MS_U16 _standby_led; /* For storing standby led from bootarg (ex: 567 = 5.67%)*/
 static MS_BOOL bled_standby_setting=true;
 
+#if defined(CONFIG_AMAZON_METRICS_LOG)
+
 struct metrics_info {
 	int flags;
 
@@ -220,30 +224,25 @@ struct metrics_info {
 static struct metrics_info info;
 
 
-static void bq_log_metrics(char *metricsmsg)
+static void bq_log_metrics(char *msg,
+	char *metricsmsg)
 {
 	char buf[512];
-
 	struct timespec curr = current_kernel_time();
 	/* Compute elapsed time and determine screen off or on drainage */
 	struct timespec diff = timespec_sub(curr,
 			info.suspend_time);
 
-#ifdef CONFIG_AMAZON_MINERVA_METRICS_LOG
 	snprintf(buf, sizeof(buf),
-		"%s:%s:100:%s:def:value=0;IN;1,elapsed=%ld;TI;1:NR",
-		KERNEL_METRICS_GROUP_ID, KERNEL_METRICS_SCREEN_DRAIN_SCHEMA_ID, 
-		metricsmsg, diff.tv_sec * 1000 + diff.tv_nsec / NSEC_PER_MSEC);
-	log_to_metrics(ANDROID_LOG_INFO,"drain_metrics", buf);
-#elif defined(CONFIG_AMAZON_METRICS_LOG)
-	snprintf(buf, sizeof(buf),
-		"%s:def:value=0;IN;1,elapsed=%ld;TI;1:NR",
-		metricsmsg, diff.tv_sec * 1000 + diff.tv_nsec / NSEC_PER_MSEC);
-	log_to_metrics(ANDROID_LOG_INFO,"drain_metrics", buf);
-#endif
+		"%s:def:value=0;CT;1,elapsed=%ld;TI;1:NR",
+		metricsmsg,
+		diff.tv_sec * 1000 + diff.tv_nsec / NSEC_PER_MSEC);
+	log_to_metrics(ANDROID_LOG_INFO, "drain_metrics", buf);
 	/* Mark the suspend or resume time */
 	info.suspend_time = curr;
 }
+
+#endif
 
 /*=============================================================================
  * Local Functions
@@ -311,6 +310,9 @@ static MS_S8 MDrv_LD_SetupMbx(void)
 		return enMbxResult;
 	}
 }
+
+
+
 
 MBX_Result LED_DRV_Ctrl(MS_U16 var, const unsigned int parameter, const unsigned int parameter2, const unsigned int parameter3)
 {
@@ -583,21 +585,21 @@ MBX_Result LED_DRV_Ctrl(MS_U16 var, const unsigned int parameter, const unsigned
 
 		break;
 
-/* Setting for abc123 */
-	case LED_ON_abc123:
-		command = LED_PWMGPIO_LIGHT_abc123;
+/* Setting for Nevada */
+	case LED_ON_NEVADA:
+		command = LED_PWMGPIO_LIGHT_NEVADA;
 		led_1_status = 1;
 		printk("Turn on LED 1\n");
 		break;
-	case LED_OFF_abc123:
-		command = LED_PWMGPIO_DARK_abc123;
+	case LED_OFF_NEVADA:
+		command = LED_PWMGPIO_DARK_NEVADA;
 		led_1_status = 0;
 		printk("Turn off LED 1\n");
 		break;
-	case LED_BREATH_abc123:
-		command = LED_PWMGPIO_BREATH_abc123;
+	case LED_BREATH_NEVADA:
+		command = LED_PWMGPIO_BREATH_NEVADA;
 		if (led_1_status == 0) {
-			command |= LED_1_CTRL_FLAG_abc123;
+			command |= LED_1_CTRL_FLAG_NEVADA;
 		}
 		if (strstr(saved_command_line, "product_name=hector") != NULL)
 			stMbxCommand.u8Parameters[1] = 24;
@@ -605,34 +607,34 @@ MBX_Result LED_DRV_Ctrl(MS_U16 var, const unsigned int parameter, const unsigned
 			stMbxCommand.u8Parameters[1] = 8;
 		printk("Set LED 1 to breath mode, breath period = %d \n", stMbxCommand.u8Parameters[1]);
 		break;
-	case LED_ON_PERCENTAGE_abc123:
-		command = LED_PWMGPIO_LIGHT_PERCENTAGE_abc123;
+	case LED_ON_PERCENTAGE_NEVADA:
+		command = LED_PWMGPIO_LIGHT_PERCENTAGE_NEVADA;
 		if (led_1_status == 0) {
-			command |= LED_1_CTRL_FLAG_abc123;
+			command |= LED_1_CTRL_FLAG_NEVADA;
 		}
 		stMbxCommand.u8Parameters[0] = (MS_U8)(parameter);
 		stMbxCommand.u8Parameters[1] = (MS_U8)(parameter2);
 		led_1_status = 1;
 		printk("Turn on LED 1 percentage=%u.%u%%\n", parameter, parameter2);
 		break;
-	case LED_BLINK_ONCE_AND_OFF_abc123:
-		command = LED_PWMGPIO_BLINK_ONCE_AND_OFF_abc123;
+	case LED_BLINK_ONCE_AND_OFF_NEVADA:
+		command = LED_PWMGPIO_BLINK_ONCE_AND_OFF_NEVADA;
 		stMbxCommand.u8Parameters[0] = (MS_U8)parameter;
 		stMbxCommand.u8Parameters[1] = (MS_U8)parameter2;
 		led_1_status = 1;
 		printk("Set LED 1 blink off period = %d\n", stMbxCommand.u8Parameters[1]);
 		break;
-	case LED_BLINK_ONCE_AND_ON_abc123:
-		command = LED_PWMGPIO_BLINK_ONCE_AND_ON_abc123;
+	case LED_BLINK_ONCE_AND_ON_NEVADA:
+		command = LED_PWMGPIO_BLINK_ONCE_AND_ON_NEVADA;
 		stMbxCommand.u8Parameters[0] = (MS_U8)parameter;
 		stMbxCommand.u8Parameters[1] = (MS_U8)parameter2;
 		led_1_status = 1;
 		printk("Set LED 1 blink on period = %d\n", stMbxCommand.u8Parameters[1]);
 		break;
-	case LED_KEEP_BLINK_abc123:
-		command = LED_PWMGPIO_FLICKER_POWERON_abc123;
+	case LED_KEEP_BLINK_NEVADA:
+		command = LED_PWMGPIO_FLICKER_POWERON_NEVADA;
 		if (led_1_status == 0) {
-			command |= LED_1_CTRL_FLAG_abc123;
+			command |= LED_1_CTRL_FLAG_NEVADA;
 		}
 		stMbxCommand.u8Parameters[0] = (MS_U8)(parameter);
 		printk("LED 1 keep blinking parameter=%d\n", parameter);
@@ -674,11 +676,11 @@ MBX_Result LED_DRV_Ctrl(MS_U16 var, const unsigned int parameter, const unsigned
 		udelay(5);
 	}
 
-/* Setting for abc123 */
-	if ((command & LED_1_CTRL_FLAG_abc123) == LED_1_CTRL_FLAG_abc123) {
-		stMbxCommand.u8Index = LED_PWMGPIO_LIGHT_abc123;
+/* Setting for Nevada */
+	if ((command & LED_1_CTRL_FLAG_NEVADA) == LED_1_CTRL_FLAG_NEVADA) {
+		stMbxCommand.u8Index = LED_PWMGPIO_LIGHT_NEVADA;
 		enMbxResult = MDrv_MBX_SendMsg(&stMbxCommand);
-		printk("LED_DRV_Ctrl, Turn on abc123 led 1 firstly, result is 0x%x\n", enMbxResult);
+		printk("LED_DRV_Ctrl, Turn on Nevada led 1 firstly, result is 0x%x\n", enMbxResult);
 		led_1_status = 0;
 		udelay(5);
 	}
@@ -715,9 +717,11 @@ static struct abc123_led leds[] = {
 	{
 		.name = "tv_led",
 	},
+#if defined(CONFIG_AMAZON_METRICS_LOG)
 	{
 		.name = "dummy_light",
 	}
+#endif
 };
 
 static ssize_t led_set(struct device *dev, struct device_attribute *attr,
@@ -830,10 +834,10 @@ static ssize_t led_set(struct device *dev, struct device_attribute *attr,
 			goto led_set_end;
 		}
 
-/* LED for abc123*/
-		if (action == LED_KEEP_BLINK_abc123) {
+/* LED for Nevada*/
+		if (action == LED_KEEP_BLINK_NEVADA) {
 			parameter = 1;
-			LED_DRV_Ctrl(LED_KEEP_BLINK_abc123, parameter, parameter2,parameter3);
+			LED_DRV_Ctrl(LED_KEEP_BLINK_NEVADA, parameter, parameter2,parameter3);
 			goto led_set_end;
 		}
 
@@ -844,6 +848,8 @@ led_set_end:
 	return size;
 }
 static DEVICE_ATTR(tv_led_set, 0220, NULL, led_set);
+
+#if defined(CONFIG_AMAZON_METRICS_LOG)
 
 static ssize_t dummy_light_set(struct device *dev, struct device_attribute *attr,
 				  const char *buf, size_t size)
@@ -860,12 +866,12 @@ static ssize_t dummy_light_set(struct device *dev, struct device_attribute *attr
 	case 0:
 		mstar_set_screen_flag();
 		pr_info("backlight is off \n");
-		bq_log_metrics("screen_on_drain");
+		bq_log_metrics("Screen on drainage", "screen_on_drain");
 		break;
 	case 1:
 		mstar_clear_screen_flag();
 		pr_info("backlight is on\n");
-		bq_log_metrics("screen_off_drain");
+		bq_log_metrics("Screen off drainage", "screen_off_drain");
 		break;
 	default:
 		break;
@@ -874,12 +880,15 @@ static ssize_t dummy_light_set(struct device *dev, struct device_attribute *attr
 	return size;
 }
 static DEVICE_ATTR(light_set, 0220, NULL, dummy_light_set);
+#endif
 
 static int mstar_leds_probe(struct platform_device *pdev)
 {
 	int i;
 	int ret, rc;
+#if defined(CONFIG_AMAZON_METRICS_LOG)
 	info.suspend_time = current_kernel_time();
+#endif
 
 	printk("[LED]%s\n", __func__);
 	for (i = 0; i < ARRAY_SIZE(leds); i++) {
@@ -893,13 +902,13 @@ static int mstar_leds_probe(struct platform_device *pdev)
 			if (rc)
 				pr_err("[LED]device_create_file led_pattern fail!\n");
 		}
-#if defined(CONFIG_AMAZON_METRICS_LOG) || defined (CONFIG_AMAZON_MINERVA_METRICS_LOG)
+	#if defined(CONFIG_AMAZON_METRICS_LOG)
 		if (strcmp(leds[i].name, "dummy_light") == 0) {
 			rc = device_create_file(leds[i].cdev.dev, &dev_attr_light_set);
 			if (rc)
 				pr_err("[LED]device_create_file dummy_light fail!\n");
 		}
-#endif
+	#endif
 	}
 	led_init_status = 0;
 	mutex_init(&lock);

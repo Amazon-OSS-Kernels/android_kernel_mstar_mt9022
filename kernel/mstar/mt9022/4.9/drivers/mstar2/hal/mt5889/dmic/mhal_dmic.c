@@ -621,8 +621,6 @@ static int _mhal_dmic_capture_init(void)
 	{
 		_mhal_write_mask_reg(AECDMA_src_ctrl_1, AECDMA_Enable, AECDMA_Enable); // AEC En
 	}
-	/* Because of a mic HW mapping mistake, the order of the L/R channel needs to be swapped */
-	_mhal_write_mask_reg(VDMA_ctrl, VDMA_WR_LR_SWAP, 0x00);
 
 	return 0;
 }

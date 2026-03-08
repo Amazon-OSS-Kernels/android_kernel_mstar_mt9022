@@ -45,6 +45,17 @@
 #include "thermal_core.h"
 #include "thermal_hwmon.h"
 
+#ifdef CONFIG_AMAZON_METRICS_LOG
+#include <linux/metricslog.h>
+#ifndef THERMO_METRICS_STR_LEN
+#define THERMO_METRICS_STR_LEN 128
+
+static struct timespec   prev_time[THERMAL_MAX_TRIPS];
+static struct timespec   trip_start_time[THERMAL_MAX_TRIPS];
+
+#endif
+#endif
+
 #ifdef CONFIG_AMAZON_SIGN_OF_LIFE
 #include <linux/sign_of_life.h>
 #endif
@@ -435,6 +446,11 @@ static void handle_critical_trips(struct thermal_zone_device *tz,
 				int trip, enum thermal_trip_type trip_type)
 {
 	int trip_temp;
+#ifdef CONFIG_AMAZON_METRICS_LOG
+	char *thermal_metric_prefix = "thermzone:def:monitor=1;CT;1";
+	char buf[THERMO_METRICS_STR_LEN];
+#endif
+
 	tz->ops->get_trip_temp(tz, trip, &trip_temp);
 
 	/* If we have not crossed the trip_temp, we do not care. */
@@ -453,6 +469,12 @@ static void handle_critical_trips(struct thermal_zone_device *tz,
 		else
 			dev_err(&tz->device, "Thermal zone: %s reaching critial", tz->type);
 #endif
+#ifdef CONFIG_AMAZON_METRICS_LOG
+		snprintf(buf, THERMO_METRICS_STR_LEN,
+			"%s,thermal_temp=%d;CT;1,thermal_caught_shutdown=1;CT;1:NR",
+			thermal_metric_prefix, tz->temperature / 1000);
+		log_to_metrics(ANDROID_LOG_INFO, "ThermalEvent", buf);
+#endif
 		dev_emerg(&tz->device,
 			  "critical temperature reached(%d C),shutting down\n",
 			  tz->temperature / 1000);
@@ -463,6 +485,14 @@ static void handle_critical_trips(struct thermal_zone_device *tz,
 static void handle_thermal_trip(struct thermal_zone_device *tz, int trip)
 {
 	enum thermal_trip_type type;
+#ifdef CONFIG_AMAZON_METRICS_LOG
+	char *thermal_metric_prefix = "thermzone:def";
+	char buf[THERMO_METRICS_STR_LEN];
+	long trip_temp;
+	int prev_trip;
+	struct timespec delta_time;
+	struct timespec current_time;
+#endif
 
 	/* Ignore disabled trip points */
 	if (test_bit(trip, &tz->trips_disabled))
@@ -475,6 +505,61 @@ static void handle_thermal_trip(struct thermal_zone_device *tz, int trip)
 	else
 		handle_non_critical_trips(tz, trip, type);
 
+#ifdef CONFIG_AMAZON_METRICS_LOG
+	tz->ops->get_trip_temp(tz, trip, &trip_temp);
+	/* If we have not crossed the trip_temp, we do not care. */
+	if (tz->temperature >= trip_temp) {
+#if 0
+		snprintf(buf, THERMO_METRICS_STR_LEN,
+			"%s:%s_trip_%d=%d;CT;1:NR",
+			thermal_metric_prefix, tz->type,
+			trip,
+			tz->temperature / 1000);
+		log_to_metrics(ANDROID_LOG_INFO, "ThermalEvent", buf);
+#endif
+		/* We are in upward trend */
+		if (trip_start_time[trip].tv_sec == 0) {
+			pr_notice("ThermalEvent: enter trip%d, curr_temp:%d\n", trip,
+							tz->temperature);
+			getnstimeofday(&trip_start_time[trip]);
+			if (trip != 0) {
+				prev_trip = trip - 1;
+				getnstimeofday(&current_time);
+				delta_time = timespec_sub(current_time,
+								trip_start_time[prev_trip]);
+				trip_start_time[prev_trip].tv_sec = -1;
+				pr_notice("ThermalEvent: exit trip%d, duration %ld s\n",
+								prev_trip,
+								delta_time.tv_sec);
+				snprintf(buf, THERMO_METRICS_STR_LEN,
+					"thermzone:def:Throttle_%s_trip%d=%ld;CT;1:NR",
+				tz->type, prev_trip,
+				delta_time.tv_sec);
+				log_to_metrics(ANDROID_LOG_INFO, "ThermalEvent", buf);
+			}
+		}
+	}
+	/* We are in downward trend */
+	if (tz->temperature < trip_temp && tz->last_temperature >= trip_temp) {
+		getnstimeofday(&current_time);
+		delta_time = timespec_sub(current_time, trip_start_time[trip]);
+		pr_notice("ThermalEvent: exit trip%d, duration %ld s\n", trip,
+						delta_time.tv_sec);
+		snprintf(buf, THERMO_METRICS_STR_LEN,
+			"thermzone:def:Throttle_%s_trip%d=%ld;CT;1:NR",
+			tz->type, trip,
+			delta_time.tv_sec);
+		log_to_metrics(ANDROID_LOG_INFO, "ThermalEvent", buf);
+		trip_start_time[trip].tv_sec = 0;
+		if (trip != 0)
+                {
+                        prev_trip = trip - 1;
+			pr_notice("ThermalEvent: entering trip%d, curr_temp:%d\n", prev_trip,
+							tz->temperature);
+			getnstimeofday(&trip_start_time[prev_trip]);
+		}
+	}
+#endif
 	/*
 	 * Alright, we handled this trip successfully.
 	 * So, start monitoring again.
@@ -585,6 +670,13 @@ static void update_temperature(struct thermal_zone_device *tz)
 {
 	int temp, ret;
 
+#ifdef CONFIG_AMAZON_METRICS_LOG
+	char buf[THERMO_METRICS_STR_LEN];
+
+	struct timespec  current_time;
+	struct timespec  delta_time;
+#endif
+
 	ret = thermal_zone_get_temp(tz, &temp);
 	if (ret) {
 		if (ret != -EAGAIN)
@@ -606,6 +698,23 @@ static void update_temperature(struct thermal_zone_device *tz)
 	else
 		dev_dbg(&tz->device, "last_temperature=%d, current_temperature=%d\n",
 			tz->last_temperature, tz->temperature);
+#ifdef CONFIG_AMAZON_METRICS_LOG
+	getnstimeofday(&current_time);
+	delta_time = timespec_sub(current_time, prev_time[tz->id]);
+
+	/* periodically log the thermal value - every 15 min or 15*60 seconds*/
+	if (abs(delta_time.tv_sec) >= 15*60) {
+		/* Logs to amazon_main */
+		memset(buf, 0, sizeof(buf));
+		snprintf(buf, THERMO_METRICS_STR_LEN,
+			"thermzone:def:%s=%d;CT;1:NR",
+			tz->type,
+			tz->temperature/1000);
+
+		log_to_metrics(ANDROID_LOG_INFO, "ThermalEvent", buf);
+		prev_time[tz->id] = current_time;
+	}
+#endif
 }
 
 static void thermal_zone_device_reset(struct thermal_zone_device *tz)
