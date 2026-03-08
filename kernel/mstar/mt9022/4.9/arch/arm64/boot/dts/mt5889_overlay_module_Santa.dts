@@ -1,0 +1,50 @@
+/dts-v1/;
+/plugin/; /* allow undefined references and record them */
+
+/ {
+	fragment@0 {
+		target = <&soc_mt5889>;
+		__overlay__ {
+			android {
+				dtbo_overlay = "__overlay_success";
+				dtbo_addNode = "__AddNode_success";
+			};
+			android_test {
+				dtbo_addSubeNode = "__adddd_subeNode_property";
+			};
+
+		};
+	};
+
+	fragment@1 {
+	target = <&cpu_opp_table>;
+	__overlay__ {
+
+			opp-800000000 {
+				opp-hz = /bits/ 64 <800000000>;
+				opp-microvolt = <900000>;
+				opp-corner-offset = <0>;
+			};
+			opp-1000000000 {
+				opp-hz = /bits/ 64 <1000000000>;
+				opp-microvolt = <1000000>;
+				opp-corner-offset = <50000>;
+			};
+			opp-1200000000 {
+				opp-hz = /bits/ 64 <1200000000>;
+				opp-microvolt = <1100000>;
+				opp-corner-offset = <50000>;
+			};
+			opp-1300000000 {
+				opp-hz = /bits/ 64 <1300000000>;
+				opp-microvolt = <1150000>;
+				opp-corner-offset = <50000>;
+			};
+			opp-1370000000 {
+				opp-hz = /bits/ 64 <1370000000>;
+				opp-microvolt = <1200000>;
+				opp-corner-offset = <50000>;
+			};
+		};
+	};
+};
