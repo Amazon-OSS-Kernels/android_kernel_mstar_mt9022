@@ -4421,6 +4421,8 @@ static int _mhal_alsa_pcm_capture3_init(void)
 /* Exit PCM Capture3 */
 static int _mhal_alsa_pcm_capture3_exit(void)
 {
+	int loop = 0;
+	int loop_timeout = 100;
 	struct MStar_PCM_Capture_Struct *pcm_capture = &g_pcm_capture3;
 	MAD_PRINT(KERN_INFO "Exit MStar PCM Capture3 engine\n");
 
@@ -4429,6 +4431,16 @@ static int _mhal_alsa_pcm_capture3_exit(void)
 
 	/* clear PCM capture3 read pointer */
 	_mhal_alsa_write_reg(0x2D94, 0x0000);
+
+	/* check if PCM capture receives reset command */
+	while(_mhal_alsa_read_reg(0x2D7E) != 0) {
+		mdelay(1);
+
+		if ((++loop) >= loop_timeout) {
+			MAD_PRINT(KERN_INFO "PCM capture3 exit before receiving reset command\n");
+			break;
+		}
+	}
 
 	if (g_pcm_capture3_base_va != 0) {
 		if (pcm_capture->buffer.addr) {

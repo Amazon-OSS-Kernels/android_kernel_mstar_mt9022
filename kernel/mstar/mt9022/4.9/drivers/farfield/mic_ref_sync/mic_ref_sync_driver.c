@@ -15,6 +15,7 @@
 #include <linux/ktime.h>
 #include <linux/module.h>
 #include <linux/of.h>
+#include <linux/platform_device.h>
 #include <linux/poll.h>
 #include <linux/sched.h>
 #include <linux/slab.h>
@@ -593,13 +594,11 @@ static void device_reset(void) {
   dev_data->ref_debug_count = 0;
   dev_data->mic_debug_count = 0;
 
-  // TODO: Remove this
-  memset(dev_data->fq.frames, 0x55,
-         sizeof(struct mic_ref_frame) * FRAME_QUEUE_SIZE);
   {
     int i;
     for (i = 0; i < FRAME_QUEUE_SIZE; ++i) {
       dev_data->fq.frames[i].sentinel = MRS_SENTINEL;
+      dev_data->fq.frames[i].flags = 0;
     }
   }
 }
@@ -611,6 +610,7 @@ static int device_open(struct inode *inode, struct file *file) {
   unsigned int ref_channel_number = REF_COPY_COUNT;
   unsigned int bit_width = BYTES_PER_SAMPLE * 8;
   unsigned int sample_rate = BASE_SAMPLE_RATE;
+  unsigned int mic_gain = 100; // Dmic gain range 0-100, 0.125db per step.
   device_reset();
 
   // prepare dmic capture
@@ -618,6 +618,7 @@ static int device_open(struct inode *inode, struct file *file) {
   mic_capture_set(E_DMIC_SET_CHANNEL_MODE, &mic_channel_number);
   mic_capture_set(E_DMIC_CAPTURE_SET_BIT_WIDTH, &bit_width);
   mic_capture_set(E_DMIC_CAPTURE_SET_SAMPLE_RATE, &sample_rate);
+  mic_capture_set(E_DMIC_CAPTURE_SET_DMIC_GAIN, &mic_gain);
   mic_capture_init();
   mic_capture_start();
 
@@ -861,13 +862,43 @@ static unsigned int device_poll(struct file *file, poll_table *wait) {
   return mask;
 }
 
+static struct platform_device mic_ref_sync_device = {
+  .name = DRIVER_NAME,
+};
+
+static int mic_ref_sync_pm_suspend(struct device *device)
+{
+  pr_info(DRIVER_NAME
+         ":"
+         "Suspend\n");
+  device_reset();
+  return 0;
+}
+
+static int mic_ref_sync_pm_resume(struct device *device)
+{
+  pr_info(DRIVER_NAME
+         ":"
+         "Resume\n");
+  mic_capture_resume();
+  if (dev_data) {
+    smp_store_release(&dev_data->status, MR_STATUS_RESUMED);
+  }
+  return 0;
+}
+
+struct dev_pm_ops const mic_ref_sync_pm_ops = {
+  .suspend = mic_ref_sync_pm_suspend,
+  .resume = mic_ref_sync_pm_resume,
+};
+
 static struct file_operations fops = {
-    .owner = THIS_MODULE,
-    .open = device_open,
-    .release = device_release,
-    .read = device_read,
-    .write = device_write,
-    .poll = device_poll,
+  .owner = THIS_MODULE,
+  .open = device_open,
+  .release = device_release,
+  .read = device_read,
+  .write = device_write,
+  .poll = device_poll,
 };
 
 static void device_cleanup(void) {
@@ -899,17 +930,10 @@ static void device_cleanup(void) {
   dev_data = NULL;
 }
 
-static int device_init(void) {
+static int mic_ref_sync_probe(struct platform_device *pdev) {
   int ret = 0;
 
   static const char device_name[] = DRIVER_NAME;
-
-  if (!strstr(idme_get_config_name(), "nevada")) {
-    pr_err(DRIVER_NAME
-           ":"
-           "Not supported on this device!\n");
-    return -EINVAL;
-  }
 
   dev_data = kzalloc(sizeof(*dev_data), GFP_KERNEL);
   if (!dev_data) {
@@ -991,6 +1015,54 @@ static int device_init(void) {
 
   pr_info(DRIVER_NAME
           ":"
+          "%s done.\n", __func__);
+
+  return ret;
+}
+
+static int mic_ref_sync_remove(struct platform_device *pdev) {
+  device_cleanup();
+  return 0;
+}
+
+static struct platform_driver mic_ref_sync_driver = {
+  .probe = mic_ref_sync_probe,
+  .remove = mic_ref_sync_remove,
+  .driver = {
+    .name = DRIVER_NAME,
+    .pm = &mic_ref_sync_pm_ops,
+  },
+};
+
+static int device_init(void) {
+  int ret = 0;
+
+  if (!strstr(idme_get_config_name(), "nevada")) {
+    pr_err(DRIVER_NAME
+           ":"
+           "Not supported on this device!\n");
+    return -EINVAL;
+  }
+
+  ret = platform_driver_register(&mic_ref_sync_driver);
+  if (ret < 0) {
+    pr_err(DRIVER_NAME
+           ":"
+           "Platform driver register failed!\n");
+    return ret;
+  }
+
+  ret = platform_device_register(&mic_ref_sync_device);
+  if (ret < 0) {
+    pr_err(DRIVER_NAME
+           ":"
+           "platform device register failed\n");
+    platform_driver_unregister(&mic_ref_sync_driver);
+    return ret;
+  }
+
+  pr_info(DRIVER_NAME
+          ":"
           "device_init\n");
 
   return ret;
@@ -1000,7 +1072,8 @@ static void device_exit(void) {
   pr_info(DRIVER_NAME
           ":"
           "device_exit\n");
-  device_cleanup();
+  platform_device_unregister(&mic_ref_sync_device);
+  platform_driver_unregister(&mic_ref_sync_driver);
 }
 
 module_init(device_init);

@@ -92,9 +92,8 @@ static int irblaster_SetupMbx(void)
 	}
 	return enMbxResult;
 }
-static int irblaster_SendParaMbx2PM(void)
+static void irblaster_SendParaMbx2PM(void)
 {
-	unsigned char count = 0;
 	MBX_Msg stMbxCommand;
 	MBX_Result enMbxResult = E_MBX_UNKNOW_ERROR;
 	/*send msg to PM */
@@ -110,7 +109,7 @@ static int irblaster_SendParaMbx2PM(void)
 	printk("\033[45;37m  %s pwm=[%x]  \033[0m\n", __FUNCTION__, irblaster_pwm);
 	enMbxResult = irblaster_SetupMbx();
 	if (enMbxResult != E_MBX_SUCCESS) {
-		pr_err("\033[45;37m  %s MailBox init fail err=%x \033[0m\n", enMbxResult);
+		pr_err("\033[45;37m MailBox init fail err=%x \033[0m\n", enMbxResult);
 		return -1;
 	}
 	enMbxResult = MDrv_MBX_SendMsg(&stMbxCommand);
@@ -123,6 +122,7 @@ int irblaster_SetPWMInfo (void)
 	if (irblaster_pwm != 0xFF) {
 		irblaster_SendParaMbx2PM();
 	}
+	return 0;
 }
 EXPORT_SYMBOL(irblaster_SetPWMInfo);
 
@@ -169,10 +169,6 @@ static DEVICE_ATTR(enable, S_IRUGO|S_IWUSR|S_IWGRP, enable_show, enable_store);
 
 static void set_state(struct irblaster_detection_dev *dev, int state)
 {
-#ifdef CONFIG_AMAZON_METRICS_LOG
-	char *blaster_metric_prefix = "blaster:def:monitor=1;CT;1";
-	char mbuf[BLASTER_METRICS_STR_LEN + 1];
-#endif
 	char event_string[10];
 	char *envp[] = { event_string, NULL };
 
@@ -181,16 +177,6 @@ static void set_state(struct irblaster_detection_dev *dev, int state)
 		snprintf(event_string, sizeof(event_string), "plug=%d", state);
 		pr_info("irblaster: generate IR detect uevent %s\n", envp[0]);
 		kobject_uevent_env(&dev->dev->kobj, KOBJ_CHANGE, envp);
-#ifdef CONFIG_AMAZON_METRICS_LOG
-		snprintf(mbuf, BLASTER_METRICS_STR_LEN,
-			"%s,irjack_dtected_%d;CT;",
-			blaster_metric_prefix, state);
-		log_to_metrics(ANDROID_LOG_INFO, "BlasterEvent", mbuf);
-		log_counter_to_vitals(ANDROID_LOG_INFO, "Kernel", "Kernel",
-			"BLASTER", "plug", (u32)state,
-			"count", NULL, VITALS_NORMAL);
-
-#endif
 	}
 }
 
@@ -223,13 +209,14 @@ static int irblaster_detection_probe(struct platform_device *pdev)
 	char buffer_suffix_fullconfigname[DTS_STRING_LENGTH]; //irblaster-enable_XXXX_XXX
 	char buffer_suffix_partconfigname[DTS_STRING_LENGTH]; //irblaster-enable_XXXX
 	char buffer_default[DTS_STRING_LENGTH]; //irblaster-enable
+	char *hw_build_id = NULL;
 
 	//1. create pattern with irblaster-enable_$(full_config_name)
 	snprintf((char *)buffer_suffix_fullconfigname, DTS_STRING_LENGTH, "%s%s", DTS_IRBLASTER_ENABLE_PREFIX, idme_get_config_name());
 
 	//2. create pattern with irblaster-enable_$(partial_config_name)
 	snprintf((char *)buffer_suffix_partconfigname, DTS_STRING_LENGTH, "%s%s", DTS_IRBLASTER_ENABLE_PREFIX, idme_get_config_name());
-	char *hw_build_id = memchr((buffer_suffix_partconfigname + sizeof(DTS_IRBLASTER_ENABLE_PREFIX)), '_', (sizeof(buffer_suffix_partconfigname) - sizeof(DTS_IRBLASTER_ENABLE_PREFIX)));
+	hw_build_id = memchr((buffer_suffix_partconfigname + sizeof(DTS_IRBLASTER_ENABLE_PREFIX)), '_', (sizeof(buffer_suffix_partconfigname) - sizeof(DTS_IRBLASTER_ENABLE_PREFIX)));
 	if (hw_build_id)
 	{
 		//Remove hw_specific string
