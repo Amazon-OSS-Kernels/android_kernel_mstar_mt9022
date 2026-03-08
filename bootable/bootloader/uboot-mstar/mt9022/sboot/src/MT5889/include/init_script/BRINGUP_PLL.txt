@@ -1,0 +1,126 @@
+swch 4
+
+//------------------------------------------------------------------------------------
+// IP: ADC
+// Owner: mark-fj.chen
+// Status: done
+//------------------------------------------------------------------------------------
+//remove for marley PWS
+//adc_atop
+///wriu    0x10250E    0x3F        //Soft-reset for DAC/ATOP/PLLB/ADCB/PLLA/ADCA
+///wriu    0x10250E    0x00
+
+///wriu -w 0x1025FC    0x0000      //Power-On LDO
+///wriu -w 0x1025FE    0x0000      //Power-On LDO
+
+//wriu -w 0x102508    0x0000      //Power-on for related adc_atop IPs
+//wriu -w 0x10250A    0x0000
+wriu -w 0x10250C    0x0000
+///wriu -w 0x10257E    0x0030      //Enable SOG MUX
+
+///wriu    0x102590    0x08        //Enable IDAC
+///wriu    0x102592    0x08        //Enable IDAC
+
+
+//------------------------------------------------------------------------------------
+// IP: DMPLL(replace MPLL)
+// Owner:  nicholas.chen
+// Status: done
+//------------------------------------------------------------------------------------
+
+swch 3
+wriu     0x002ee8             0x00
+wriu     0x002ee9             0x00
+swch 4
+wriu     0x112866             0x01
+wriu     0x112867             0x12
+wriu     0x112860             0x80
+wriu     0x112861             0x24
+wriu     0x112886             0x01
+wriu     0x112887             0x00
+wriu     0x11286a             0x03
+wriu     0x11286b             0x06
+wriu     0x112840             0x00
+wriu     0x112841             0x00
+
+//------------------------------------------------------------------------------------
+// IP: MIU128BUSPLL
+// Owner: liszt.hsu
+// Status: done
+//------------------------------------------------------------------------------------
+
+wriu    0x110C63    0x00      //MIU128BUSPLL power on
+
+//------------------------------------------------------------------------------------
+// IP: MIU256BUSPLL
+// Owner: liszt.hsu
+// Status: done
+//------------------------------------------------------------------------------------
+
+wriu    0x110C83    0x00      //MIU256BUSPLL power on
+
+//------------------------------------------------------------------------------------
+// IP: SCPLL
+// Owner: liszt.hsu
+// Status: done
+//------------------------------------------------------------------------------------
+
+wriu    0x110bca    0xbf      //reg_scpll_set[07:00]
+wriu    0x110bcb    0xe2      //reg_scpll_set[15:08]
+wriu    0x110bcc    0x2b      //reg_scpll_set[23:16]
+wriu    0x110bcd    0x00      //reg_scpll_set[31:24]
+wriu    0x110bce    0xaf      //reg_scpll_step[07:00]
+wriu    0x110bd2    0xed      //reg_scpll_span[07:00]
+wriu    0x110bd3    0x01      //reg_scpll_span[15:08]
+
+
+wriu    0x110bda    0x01      //SCPLL synthesizer SLD toggle
+wriu    0x110bdb    0x00      //SCPLL synthesizer SLD toggle
+wriu    0x110be8    0x01      //SCPLL synthesizer SLD toggle
+wriu    0x110be9    0x00      //SCPLL synthesizer SLD toggle
+wriu    0x110bc3    0x00      //SCPLL Power on
+
+//------------------------------------------------------------------------------------
+// IP: FRCPLL
+// Owner: liszt.hsu
+// Status: done
+//------------------------------------------------------------------------------------
+
+wriu    0x110b0a    0xd0      //reg_scpll_set[07:00]
+wriu    0x110b0b    0x11      //reg_scpll_set[15:08]
+wriu    0x110b0c    0x28      //reg_scpll_set[23:16]
+wriu    0x110b0d    0x00      //reg_scpll_set[31:24]
+wriu    0x110b0e    0x91      //reg_scpll_step[07:00]
+wriu    0x110b12    0x1c      //reg_scpll_span[07:00]
+wriu    0x110b13    0x02      //reg_scpll_span[15:08]
+
+
+wriu    0x110b1a    0x01      //SCPLL synthesizer SLD toggle
+wriu    0x110b1b    0x00      //SCPLL synthesizer SLD toggle
+wriu    0x110b28    0x01      //SCPLL synthesizer SLD toggle
+wriu    0x110b29    0x00      //SCPLL synthesizer SLD toggle
+wriu    0x110b03    0x00      //SCPLL Power on
+
+//------------------------------------------------------------------------------------
+// IP: EVDPLL
+// Owner: ch.fang
+// Status: done
+//------------------------------------------------------------------------------------
+
+wriu     0x110b86             0x36
+wriu     0x110b83             0x00
+wriu     0x110b8c             0x18
+
+//------------------------------------------------------------------------------------
+// IP: ARMPLL
+// Owner: jupic.chen
+// Status: done
+//------------------------------------------------------------------------------------
+
+                                //initial ARMPLL 1GHz
+wriu    0x110CC0    0xc6        //reg_set[7:0]      cpuclock
+wriu    0x110CC1    0x4b        //reg_set[15:8]     cpuclock
+wriu    0x110CC2    0x37        //reg_set[23:16]    cpuclock
+wriu    0x110CC4    0x01        //reg_sld           cpuclock
+wriu    0x110C23    0x02        //reg_mipspll_pd = 0
+

@@ -1,0 +1,3 @@
+#define TL_FORMATVER 1
+#define TL_KEYLEN 16
+#define TL_ADDVERLEN 16

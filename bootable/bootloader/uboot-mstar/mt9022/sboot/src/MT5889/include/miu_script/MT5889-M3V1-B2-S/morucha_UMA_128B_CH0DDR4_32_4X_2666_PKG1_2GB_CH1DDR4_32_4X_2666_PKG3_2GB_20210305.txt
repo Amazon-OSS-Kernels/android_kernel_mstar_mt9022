@@ -1,0 +1,777 @@
+//Board ID : M3V1_B4_SEC_2G_DDR4
+//Bonding : 0x540
+//Source Number : 6
+//Source extend : 4
+//Miu0 Type : DDR4_2666_4x
+//Miu0 Size MB : 2048
+//Miu0 vendor : mcp_samsung
+//Miu1 Type : DDR4_2666_4x
+//Miu1 Size MB : 2048
+//Miu1 vendor : ext_samsung
+//start table
+wriu -w 0x152bc8 0x0000    //DCM off
+wriu -w 0x152cc8 0x0000    //DCM off
+wriu -w 0x1012d0 0x0000	   //zqcs off	
+//####################################################################################################
+//                                                                                                    
+//                                      MIU Channel Config Setting                                    
+//                                                                                                    
+//####################################################################################################
+wriu -w 0x152b26  0x0002
+wriu -w 0x152b2a  0x0031
+wriu -w 0x152c2a  0x0031
+wriu -w 0x1012d6  0x0020
+wriu -w 0x1006d6  0x0020
+wriu -w 0x1012dc  0x000c
+wriu -w 0x152b36  0x00c0
+wriu -w 0x152b28  0x1000
+wriu -w 0x152c28  0x1001
+wriu -w 0x1012ac  0x01ff
+
+wriu -w 0x3102ae  0xd000
+wriu -w 0x3103ae  0xd000
+wriu -w 0x3104ae  0xd000
+wriu -w 0x3105ae  0xd000
+wriu -w 0x3106ae  0xd000
+wriu -w 0x3107ae  0xd000
+wriu -w 0x3108ae  0xd000
+wriu -w 0x3109ae  0xc000
+
+//####################################################################################################
+//					     DDR3 DDR4 combo in UMA mode                                   
+//####################################################################################################
+//####################################################################################################
+//                                                                                                    
+//                                      MIU DDRPLL Setting                                            
+//                                                                                                    
+//####################################################################################################
+//----------------------
+//MIU Reset & Mask all  
+//----------------------
+wriu -w 0x10121e  0x0c00
+wriu -w 0x10121e  0x0c00
+wriu -w 0x10121e  0x0c00
+wriu -w 0x10121e  0x0c01
+wriu -w 0x1615e6  0xfffe
+//----------------------
+//MIU Reset & Mask all  
+//----------------------
+wriu -w 0x10061e  0x0c00
+wriu -w 0x10061e  0x0c00
+wriu -w 0x10061e  0x0c00
+wriu -w 0x10061e  0x0c01
+wriu -w 0x1622e6  0xfffe
+
+//wriu -w 0x110ed8  0xa320
+wriu -w 0x110d78  0x0101
+wriu -w 0x110d36  0x0000
+wriu -w 0x110d34  0x0103
+/////////////////////////////////////////////////////////////////////////////////////////////wait 1 // wait 1000 us 
+//------------------------
+//Reset VCO avoid overtone
+//------------------------
+wriu -w 0x110d8c  0x0400
+//////////////////////////////////////////////////////////////////////////////////////////////wait 1 // wait 1000 us
+//----------------------
+//set DDRPLL  =  2666 MHZ 
+//----------------------
+wriu -w 0x110d30  0xC146 //Frequence-2 percent 1306  20210108
+wriu -w 0x110d32  0x001F //Frequence-2 percent 1306  20210108
+wriu -w 0x110d8a  0x00e7
+wriu -w 0x110d84  0x0000
+wriu -w 0x110d86  0x0006
+//------------------------
+//Release reset VCO ------
+//------------------------
+wait 1 // wait 10 us 
+wriu -w 0x110d8c  0x0000
+
+wriu -w 0x110ed8  0xa320
+wriu -w 0x161678  0x0101
+wriu -w 0x161636  0x0000
+wriu -w 0x161634  0x0103
+////////////////////////////////////////////////////////////////////////////////////////////////wait 1 // wait 1000 us
+//------------------------
+//Reset VCO avoid overtone
+//------------------------
+wriu -w 0x16168c  0x0400
+///////////////////////////////////////////////////////////////////////////////////////////////////wait 1 // wait 1000 us
+//----------------------
+//set DDRPLL  =  2666 MHZ 
+//----------------------
+wriu -w 0x161630  0x1c9d
+wriu -w 0x161632  0x001f
+wriu -w 0x16168a  0x0003
+wriu -w 0x161684  0x0000
+wriu -w 0x161686  0x0006
+//------------------------
+//Release reset VCO ------
+//------------------------
+wait 1 // wait 10 us 
+wriu -w 0x16168c  0x0000
+//=================================================
+// Wait PLL Stable!!
+//=================================================
+wait 1 // wait 200 us
+wriu -w 0x110d22  0x0000
+wriu -w 0x110d2c  0x0114
+wriu -w 0x161622  0x0000
+wriu -w 0x16162c  0x0114
+wait 1 // wait 10us 
+
+//####################################################################################################
+//                                                                                                    
+//                                      MIU table Setting                                             
+//                                                                                                    
+//####################################################################################################
+//--------------------------------------
+//set DDR4_32_4X_CL19_2666 DIG setting  
+//--------------------------------------
+wriu -w 0x101202  0x0200 //DC: wriu -w 0x101202  0xf200
+wriu -w 0x101204  0x0058 //[mellow] = 0x57
+wriu -w 0x101206  0x1000
+wriu -w 0x101228  0x0100
+wriu -w 0x10129e  0x0000
+wriu -w 0x152b20  0x3104
+wriu -w 0x152b22  0x0211
+wriu -w 0x152b40  0x1313
+wriu -w 0x152b42  0x082b
+wriu -w 0x152b44  0x3e0a
+wriu -w 0x152b46  0x140e
+wriu -w 0x152b48  0x0f04
+wriu -w 0x152b4a  0x0704
+wriu -w 0x152b4c  0x052a
+wriu -w 0x152b4e  0x01d2
+wriu -w 0x152b50  0xe000
+wriu -w 0x152b52  0x0907
+wriu -w 0x152b54  0x130a
+wriu -w 0x152b5a  0x0008
+wriu -w 0x152b5e  0x0349
+wriu -w 0x152b60  0x0b70
+wriu -w 0x152b62  0x2101
+wriu -w 0x152b64  0x40e0
+wriu -w 0x152b66  0x6000
+wriu -w 0x152b68  0x8800 //Preamble 4UI_1110: [11]=1, 2UI_10:[11]=0
+wriu -w 0x152b6a  0xa400
+wriu -w 0x152b6c  0xcc1f // src diff //MIU0 Default Vref DQ
+wriu -w 0x152b80  0x8010
+wriu -w 0x152b86  0x0000
+//--------------------------------------
+//set DDR4_32_4X_CL19_2666 DIG setting  
+//--------------------------------------
+wriu -w 0x100602  0x0200  //DC: wriu -w 0x100602  0xf200
+wriu -w 0x100604  0x0058 //[mellow] = 0x56
+wriu -w 0x100606  0x1000
+wriu -w 0x100628  0x0100
+wriu -w 0x10069e  0x0000
+wriu -w 0x152c20  0x3104
+wriu -w 0x152c22  0x0211
+wriu -w 0x152c40  0x1313
+wriu -w 0x152c42  0x082b
+wriu -w 0x152c44  0x3e0a
+wriu -w 0x152c46  0x140e
+wriu -w 0x152c48  0x0f04
+wriu -w 0x152c4a  0x0704
+wriu -w 0x152c4c  0x052a
+wriu -w 0x152c4e  0x01d2
+wriu -w 0x152c50  0xe000
+wriu -w 0x152c52  0x0907
+wriu -w 0x152c54  0x130a
+wriu -w 0x152c5a  0x0008
+wriu -w 0x152c5e  0x0349
+wriu -w 0x152c60  0x0b70
+wriu -w 0x152c62  0x2101
+wriu -w 0x152c64  0x40e0
+wriu -w 0x152c66  0x6000
+wriu -w 0x152c68  0x8800 //Preamble 4UI_1110: [11]=1, 2UI_10:[11]=0
+wriu -w 0x152c6a  0xa400
+wriu -w 0x152c6c  0xcc27
+wriu -w 0x152c80  0x8010
+wriu -w 0x152c86  0x0000
+//--------------------------------------
+//set DDR4_32_4X_CL19_2666 ANA setting  
+//--------------------------------------
+wriu -w 0x110d02  0xaaaa
+wriu -w 0x110d04  0x0008
+wriu -w 0x110d0e  0x00a3
+wriu -w 0x110d2e  0x2222
+wriu -w 0x110d7e  0x0000 // default is 0x6060, DDR_TEST_A0[6:5]=2¡¦b00, DDR_TEST_A1[6:5]=2¡¦b00
+wriu -w 0x110db6  0x0000
+wriu -w 0x110ddc  0x000b
+wriu -w 0x110de0  0x0011
+wriu -w 0x110de2  0x0011
+wriu -w 0x110de4  0x0010
+wriu -w 0x110de6  0x1111
+wriu -w 0x110de8  0x1111
+wriu -w 0x110dea  0x1111
+wriu -w 0x110dec  0x1111
+wriu -w 0x110dee  0x1111
+wriu -w 0x110df0  0x1111
+wriu -w 0x110df2  0x0033
+wriu -w 0x110d94  0x0204 // src diff //MIU0 Read DQS phase
+wriu -w 0x110d96  0x0105 // src diff //MIU0 Read DQS phase
+wriu -w 0x110da4  0x2202 // src diff //MIU0 Read DQS phase
+wriu -w 0x110da6  0x2320 // src diff //MIU0 Read DQS phase
+wriu -w 0x151500  0x0007
+wriu -w 0x151504  0x0000
+wriu -w 0x151508  0x0000
+wriu -w 0x15150a  0x0000
+wriu -w 0x15150c  0x0000
+wriu -w 0x151510  0x0101  //0x0000
+wriu -w 0x151512  0x0101  //0x0000
+wriu -w 0x151514  0x0d0d  //0x0b0b
+wriu -w 0x151516  0x0d0d  //0x0b0b
+wriu -w 0x15151e  0x0000
+wriu -w 0x151520  0x0a0a // src diff  // MIU0 write DQ phase
+wriu -w 0x151522  0x0a0b // src diff  // MIU0 write DQ phase
+wriu -w 0x151524  0x0a0b // src diff  // MIU0 write DQ phase
+wriu -w 0x151526  0x0a0a // src diff  // MIU0 write DQ phase
+wriu -w 0x151528  0x0b0b // src diff  // MIU0 write DQ phase
+wriu -w 0x15152a  0x0b0b // src diff  // MIU0 write DQ phase
+wriu -w 0x15152c  0x0b0b // src diff  // MIU0 write DQ phase
+wriu -w 0x15152e  0x0b0b // src diff  // MIU0 write DQ phase
+wriu -w 0x151530  0x0c0c // src diff // MIU0 write DQ phase
+wriu -w 0x151532  0x0c0c // src diff // MIU0 write DQ phase
+wriu -w 0x151534  0x0c0c // src diff // MIU0 write DQ phase
+wriu -w 0x151536  0x0c0c // src diff  // MIU0 write DQ phase
+wriu -w 0x151538  0x0c0c // src diff // MIU0 write DQ phase
+wriu -w 0x15153a  0x0d0d // MIU0 write DQ phase
+wriu -w 0x15153c  0x0d0d // MIU0 write DQ phase
+wriu -w 0x15153e  0x0d0d // src diff // MIU0 write DQ phase
+wriu -w 0x151560  0x0000 // src diff //MIU0 DQSM phase
+wriu -w 0x151562  0x0000 // src diff //MIU0 DQSM phase
+wriu -w 0x151564  0x2020
+wriu -w 0x151566  0x2020
+wriu -w 0x151568  0x2020
+wriu -w 0x15156a  0x2020
+wriu -w 0x151580 0x0103 // src diff //MIU0 Read DQ phase
+wriu -w 0x151582 0x0203 // src diff //MIU0 Read DQ phase
+wriu -w 0x151584 0x0303 // src diff //MIU0 Read DQ phase
+wriu -w 0x151586 0x0001 // src diff //MIU0 Read DQ phase
+wriu -w 0x151588 0x0200 // src diff //MIU0 Read DQ phase
+wriu -w 0x15158A 0x0103 // src diff //MIU0 Read DQ phase
+wriu -w 0x15158C 0x0200 //MIU0 Read DQ phase
+wriu -w 0x15158E 0x0202 // src diff //MIU0 Read DQ phase
+wriu -w 0x151590 0x0001 // src diff //MIU0 Read DQ phase
+wriu -w 0x151592 0x0101 // src diff //MIU0 Read DQ phase
+wriu -w 0x151594 0x0000 // src diff //MIU0 Read DQ phase
+wriu -w 0x151596 0x0000 // src diff //MIU0 Read DQ phase
+wriu -w 0x151598 0x0000 // src diff //MIU0 Read DQ phase
+wriu -w 0x15159A 0x0001 // src diff //MIU0 Read DQ phase
+wriu -w 0x15159C 0x0100 //MIU0 Read DQ phase
+wriu -w 0x15159E 0x0201 //MIU0 Read DQ phase
+wriu -w 0x1515e0  0x0022
+wriu -w 0x1515e2  0x0022
+wriu -w 0x1515e4  0x0000
+wriu -w 0x1515e6  0x2222
+wriu -w 0x1515e8  0x2222
+wriu -w 0x1515ea  0x2222
+wriu -w 0x1515ec  0x2222
+wriu -w 0x1515ee  0x2222
+wriu -w 0x1515f0  0x1111
+wriu -w 0x1515f2  0x0022
+//--------------------------------------
+//set DDR4_32_4X_CL19_2666 ANA setting  
+//--------------------------------------
+wriu -w 0x161602  0xaaaa
+wriu -w 0x161604  0x0008
+wriu -w 0x16160e  0x00a3
+wriu -w 0x16162e  0x2222
+wriu -w 0x16167e  0x0000 // default is 0x6060, DDR_TEST_A0[6:5]=2¡¦b00, DDR_TEST_A1[6:5]=2¡¦b00
+wriu -w 0x1616b6  0x0000
+wriu -w 0x1616dc  0x000b
+wriu -w 0x1616e0  0x0011
+wriu -w 0x1616e2  0x0011
+wriu -w 0x1616e4  0x0010
+wriu -w 0x1616e6  0x1111
+wriu -w 0x1616e8  0x1111
+wriu -w 0x1616ea  0x1111
+wriu -w 0x1616ec  0x1111
+wriu -w 0x1616ee  0x1111
+wriu -w 0x1616f0  0x1111
+wriu -w 0x1616f2  0x0033
+wriu -w 0x161694 0x0405
+wriu -w 0x161696 0x0209
+wriu -w 0x1616A4 0x0104
+wriu -w 0x1616A6 0x2107
+wriu -w   0x151600  0x0501  //CMD1 phase = 5 for command & address, CMD0 phase = 1 for CKE0/1
+wriu -w 0x151604  0x0505 
+wriu -w 0x151608  0x0104 
+wriu -w 0x15160a  0x0000
+wriu -w 0x15160c  0x0000
+wriu -w 0x151610  0x0000 
+wriu -w   0x151612  0x0706  //DQS3 phase+3=07¡ADQS2 phase+2=06 20201105
+wriu -w 0x151614  0x0907 
+wriu -w 0x151616  0x2422 //write DM3+6 DM2+4 20201105
+wriu -w 0x15161e  0x0000
+wriu -w 0x151620  0x0707 //0x090a
+wriu -w 0x151622  0x0707 //0x0a0a
+wriu -w 0x151624  0x0707 //0x0a0b
+wriu -w 0x151626  0x0707 //0x0a0a
+wriu -w 0x151628  0x0909 //0x0b0b
+wriu -w 0x15162a  0x0909 //0x0b0b
+wriu -w 0x15162c  0x0909 //0x0b0b
+wriu -w 0x15162e  0x0909 //0x0b0b
+wriu -w 0x151630 0x2121 //write DQ phase+4    20201105
+wriu -w 0x151632 0x2121 //write DQ phase+4    20201105
+wriu -w 0x151634 0x2121 //write DQ phase+4    20201105
+wriu -w 0x151636 0x2121 //write DQ phase+4    20201105
+wriu -w 0x151638 0x2525 //write DQ phase+6    20201105
+wriu -w 0x15163a 0x2525 //write DQ phase+6    20201105
+wriu -w 0x15163c 0x2525 //write DQ phase+6    20201105
+wriu -w 0x15163e 0x2525 //write DQ phase+6    20201105
+wriu -w   0x151640  0xFFC6  //select MCLK1X_SKEW_G2
+wriu -w   0x151642  0x03FF  //select MCLK1X_SKEW_G2
+wriu -w 0x151660  0x0505
+wriu -w 0x151662  0x0505
+wriu -w 0x151664  0x2020
+wriu -w 0x151666  0x2020
+wriu -w 0x151668  0x2020
+wriu -w 0x15166a  0x2020
+wriu -w 0x151680 0x0002
+wriu -w 0x151682 0x0101
+wriu -w 0x151684 0x0100
+wriu -w 0x151686 0x0200
+wriu -w 0x151688 0x0003
+wriu -w 0x15168A 0x0004
+wriu -w 0x15168C 0x0305
+wriu -w 0x15168E 0x0104
+wriu -w 0x151690 0x0704
+wriu -w 0x151692 0x0401
+wriu -w 0x151694 0x0500
+wriu -w 0x151696 0x0600
+wriu -w 0x151698 0x0102
+wriu -w 0x15169A 0x0003
+wriu -w 0x15169C 0x0200
+wriu -w 0x15169E 0x0103
+wriu -w 0x1516e0  0x0022
+wriu -w 0x1516e2  0x0011
+wriu -w 0x1516e4  0x0000
+wriu -w 0x1516e6  0x1110
+wriu -w 0x1516e8  0x2222
+wriu -w 0x1516ea  0x2222
+wriu -w 0x1516ec  0x2222
+wriu -w 0x1516ee  0x2222
+wriu -w 0x1516f0  0x2211
+wriu -w 0x1516f2  0x0022
+//####################################################################################################
+//                                                                                                    
+//                                      MIU pre-inivec Setting                                        
+//                                                                                                    
+//####################################################################################################
+//=====================================================================
+//miu_pre_inivec_ana setting start
+//=====================================================================
+//-----------------
+//program DLL
+//-----------------
+wriu -w 0x110d62  0x007f
+wriu -w 0x110d64  0xf100
+wriu -w 0x110d60  0x00fb
+wriu -w 0x110d60  0x00ff
+wriu -w 0x110d60  0x00fb
+wriu -w 0x110d60  0x00f3
+wriu -w 0x110d60  0x00fb
+wriu -w 0x110d60  0x00f3
+wriu -w 0x110d60  0x00fb
+wriu -w 0x110d60  0x00f2
+wriu -w 0x110d60  0x00f0
+wriu -w 0x110d60  0x33f8
+wriu -w 0x110d70  0x0000
+wriu -w 0x110d98  0x0000
+wriu -w 0x110d9a  0x0000
+wriu -w 0x110d90  0xf0f3
+wriu -w 0x110d70  0x0800
+//---------------------------
+//program ana general setting
+//---------------------------
+wriu -w 0x110d70  0x0800
+//Driving setting
+//DRVN
+wriu -w 0x1515a0  0x1616
+wriu -w 0x1515a2  0x101a
+wriu -w 0x1515a4  0x1616
+wriu -w 0x1515a6  0x1616 //1113
+wriu -w 0x1515a8  0x1616
+//DRVP
+wriu -w 0x1515aa  0x1616
+wriu -w 0x1515ac  0x101a
+wriu -w 0x1515ae  0x1616
+wriu -w 0x1515b0  0x1616 //1113
+wriu -w 0x1515b2  0x1616
+//trig. lvl setting
+wriu -w 0x110d6c  0x1616
+wriu -w 0x110d6e  0x1616
+wriu -w 0x110d74  0x0303 // src diff //MIU0 Read DQS trig. lvl
+wriu -w 0x110d76  0x0303 // src diff //MIU0 Read DQS trig. lvl
+wriu -w 0x110d1a  0x8022 //ODT+1    20201111
+wriu -w 0x110d1c  0x0020
+wriu -w 0x110d08  0x007f //DC: wriu -w 0x110d08  0x0000
+//-----------
+// DQSM RST  
+//-----------
+wriu -w 0x110d1e  0x0005
+wriu -w 0x110d1e  0x000f
+wriu -w 0x110d1e  0x0005
+//=====================================================================
+//miu_pre_inivec_ana setting start
+//=====================================================================
+//-----------------
+//program DLL
+//-----------------
+wriu -w 0x161662  0x007f
+wriu -w 0x161664  0xf100
+wriu -w 0x161660  0x00fb
+wriu -w 0x161660  0x00ff
+wriu -w 0x161660  0x00fb
+wriu -w 0x161660  0x00f3
+wriu -w 0x161660  0x00fb
+wriu -w 0x161660  0x00f3
+wriu -w 0x161660  0x00fb
+wriu -w 0x161660  0x00f2
+wriu -w 0x161660  0x00f0
+wriu -w 0x161660  0x33f8
+wriu -w 0x161670  0x0000
+wriu -w 0x161698  0x0000
+wriu -w 0x16169a  0x0000
+wriu -w 0x161690  0xf0f3
+wriu -w 0x161670  0x0800
+//---------------------------
+//program ana general setting
+//---------------------------
+wriu -w 0x161670  0x0800
+//Driving setting
+//DRVN
+wriu -w 0x1516a0  0x1616
+wriu -w 0x1516a2  0x1216
+wriu -w 0x1516a4  0x1616
+wriu -w 0x1516a6  0x1616
+wriu -w 0x1516a8  0x1616
+//DRVP                  
+wriu -w 0x1516aa  0x1616
+wriu -w 0x1516ac  0x1216
+wriu -w 0x1516ae  0x1616
+wriu -w 0x1516b0  0x1616
+wriu -w 0x1516b2  0x1616
+//trig. lvl setting
+wriu -w 0x16166c  0x0707
+wriu -w 0x16166e  0x0707
+wriu -w 0x161674 0x0404
+wriu -w 0x161676 0x0404
+wriu -w 0x16161a  0x8033
+wriu -w 0x16161c  0x0020
+wriu -w 0x161608  0x007f //DC: wriu -w 0x161608  0x0000
+//-----------
+// DQSM RST  
+//-----------
+wriu -w 0x16161e  0x0005
+wriu -w 0x16161e  0x000f
+wriu -w 0x16161e  0x0005
+//=====================================================================
+//miu_pre_inivec_dig setting start
+//=====================================================================
+//---------------------------
+//program dig general setting
+//---------------------------
+wriu -w 0x152bdc  0x000a
+wriu -w 0x152b88  0x1800
+wriu -w 0x152b8a  0xff13
+wriu -w 0x152b80  0x80f0
+wriu -w 0x101234  0xaf08
+wriu -w 0x101236  0x8808
+wriu -w 0x101238  0x000f
+wriu -w 0x101230  0x1020 // src diff
+//=====================================================================
+//miu_pre_inivec_dig setting start
+//=====================================================================
+//---------------------------
+//program dig general setting
+//---------------------------
+wriu -w 0x152cdc  0x000a
+wriu -w 0x152c88  0x1800
+wriu -w 0x152c8a  0xff13
+wriu -w 0x152c80  0x80f0
+wriu -w 0x100634  0xaf08
+wriu -w 0x100636  0x8808
+wriu -w 0x100638  0x000f
+wriu -w 0x100630  0x1020 // src diff
+//####################################################################################################
+//                                                                                                    
+//                                      MIU SW reset                                                  
+//                                                                                                    
+//####################################################################################################
+wriu -w 0x10121e  0x8c00
+wriu -w 0x10061e  0x8c00
+//####################################################################################################
+//                                                                                                    
+//                                      MIU TX FIFO rptr Tracking                                     
+//                                                                                                    
+//####################################################################################################
+//wait 3ms
+//wriu -w 0x151544  0x3000
+//wriu -w 0x151644  0x3000
+//wriu -w 0x151544  0xb000
+//wriu -w 0x110d1c  0x0021
+//wriu -w 0x110d1c  0x0020
+//wriu -w 0x151544  0x3000
+//wriu -w 0x151644  0xb000
+//wriu -w 0x16161c  0x0021
+//wriu -w 0x16161c  0x0020
+//wriu -w 0x151644  0x3000
+//####################################################################################################
+//                                                                                                    
+//                                      MIU post-inivec Setting                                       
+//                                                                                                    
+//####################################################################################################
+//=====================================================================
+//miu_post_inivec_ana setting start
+//=====================================================================
+//---------------------------
+//disable GPIO
+//---------------------------
+wriu -w 0x110d00  0x2010 //DC: wriu -w 0x110d00  0x2018
+wriu -w 0x110d00  0x0000 //DC: wriu -w 0x110d00  0x0008
+wriu -w 0x110d18  0x0000
+wriu -w 0x110d06  0x0000
+wriu -w 0x110d7c  0x0005
+//---------------------------
+//Release ATOP PD mode       
+//---------------------------
+wriu -w 0x110d54  0xc000 //DC: wriu -w 0x110d54  0xc070
+//-----------
+// DQSM RST  
+//-----------
+wriu -w 0x110d1e  0x0005
+wriu -w 0x110d1e  0x000f
+wriu -w 0x110d1e  0x0005
+//---------------------------
+//select Mapping
+//---------------------------
+wriu -w 0x110d3e  0x0001 // src diff
+//=====================================================================
+//miu_post_inivec_ana setting start
+//=====================================================================
+//---------------------------
+//disable GPIO
+//---------------------------
+wriu -w 0x161600  0x2010 //DC: wriu -w 0x161600  0x2018
+wriu -w 0x161600  0x0000 //DC: wriu -w 0x161600  0x0008
+wriu -w 0x161618  0x0000
+wriu -w 0x161606  0x0000
+wriu -w 0x16167c  0x0005
+//---------------------------
+//Release ATOP PD mode       
+//---------------------------
+wriu -w 0x161654  0xc000 //DC: wriu -w 0x161654  0xc070
+//-----------
+// DQSM RST  
+//-----------
+wriu -w 0x16161e  0x0005
+wriu -w 0x16161e  0x000f
+wriu -w 0x16161e  0x0005
+//---------------------------
+//select Mapping
+//---------------------------
+wriu -w 0x16163e  0x0003
+//=====================================================================
+//miu_post_inivec_dig setting start
+//=====================================================================
+//=====================================================================
+//miu_post_inivec_dig setting start
+//=====================================================================
+//####################################################################################################
+//                                                                                                    
+//                                      MIU DRAM init.                                                
+//                                                                                                    
+//####################################################################################################
+//---------------------
+// begin init DRAM     
+//---------------------
+wriu -w 0x101200  0x0000
+wriu -w 0x100600  0x0000
+//-----Wait 200us, (keep DRAM RESET = 0)-----
+wait 1 // wait 200 us
+wriu -w 0x101200  0x0008
+wriu -w 0x100600  0x0008
+wait 1 // wait 1us
+wriu -w 0x101200  0x000c
+wriu -w 0x100600  0x000c
+//-----Wait 500us, (keep DRAM RESET = 1 , CKE = 0)-----
+wait 1 // wait 500 us
+wriu -w 0x101200  0x000e
+wriu -w 0x100600  0x000e
+//-----Wait tXPR=400ns-----
+wait 1 // wait 1 us
+//--------Initial DRAM start here!!!
+wriu -w 0x100600  0x001f
+wriu -w 0x101200  0x001f
+//-----Wait init done-----
+wait 1 // wait 1 us
+//--------Initial Done
+//####################################################################################################
+//                                                                                                    
+//                                      Secure setting                                                
+//                                                                                                    
+//####################################################################################################
+wriu -w 0x152bc8  0x0000
+wriu -w 0x152cc8  0x0000
+//wriu -w 0x113bec  0xc000
+wriu -w 0x152bc8  0x0000
+wriu -w 0x152cc8  0x0000
+//####################################################################################################
+//                                                                                                    
+//                                   Arbitration setting                                              
+//                                                                                                    
+//####################################################################################################
+//--------------------------------------
+//Block Arbiter setting
+//--------------------------------------
+wriu -w 0x310212  0xffff
+wriu -w 0x310312  0xffff
+wriu -w 0x310412  0xffff
+wriu -w 0x310512  0xffff
+wriu -w 0x310612  0xffff
+wriu -w 0x310712  0xffff
+wriu -w 0x310812  0xffff
+wriu -w 0x310912  0xffff
+wriu -w 0x310230  0x0011
+wriu -w 0x310200  0x0303
+wriu -w 0x310330  0x0011
+wriu -w 0x310300  0x0303
+wriu -w 0x310430  0x0011
+wriu -w 0x310400  0x0303
+wriu -w 0x310530  0x0011
+wriu -w 0x310500  0x0303
+wriu -w 0x310630  0x0011
+wriu -w 0x310600  0x0303
+wriu -w 0x310730  0x0011
+wriu -w 0x310700  0x0303
+wriu -w 0x310830  0x0011
+wriu -w 0x310800  0x0303
+wriu -w 0x310930  0x0011
+wriu -w 0x310900  0x0303
+wriu -w 0x310844  0x0003
+wriu -w 0x10129c  0x0001
+//--------------------------------------
+//CTRL Arbiter setting
+//--------------------------------------
+wriu -w 0x161504  0x0000
+wriu -w 0x161506  0x7ffe
+wriu -w 0x16150a  0xffff
+//-----------------------------------------------
+//       MIU Efficiency Improve Setting 
+//-----------------------------------------------
+wriu -w 0x1615fe  0x1001
+wriu -w 0x161596  0x2848
+wriu -w 0x161598  0x0000
+wriu -w 0x16159a  0x0035
+wriu -w 0x152b88  0x1800
+wriu -w 0x152b8a  0xff13
+wriu -w 0x152bdc  0x000a
+wriu -w 0x101234  0xaf08
+wriu -w 0x101236  0x8808
+wriu -w 0x101238  0x000f
+wriu -w 0x101230  0x1020 // src diff
+wriu -w 0x10122e  0x000f
+wriu -w 0x152ba0  0xf2f0
+wriu -w 0x152ba8  0x0300
+wriu -w 0x152baa  0xcb52
+wriu -w 0x152bac  0x0007
+wriu -w 0x152c88  0x1800
+wriu -w 0x152c8a  0xff13
+wriu -w 0x152cdc  0x000a
+wriu -w 0x100634  0xaf08
+wriu -w 0x100636  0x8808
+wriu -w 0x100638  0x000f
+wriu -w 0x100630  0x1020 // src diff
+wriu -w 0x10062e  0x000f
+wriu -w 0x152ca0  0xf2f0
+wriu -w 0x152ca8  0x0300
+wriu -w 0x152caa  0xcb52
+wriu -w 0x152cac  0x0007
+//####################################################################################################
+//                                                                                                    
+//                                      MIU DRAM SIZE = 4096MB                                                
+//                                                                                                    
+//####################################################################################################
+wriu -w 0x301ac6  0xffff
+wriu -w 0x301ac8  0x000f
+
+//end table	    
+//-----------------------------------------------
+//       MIU Bandwidth Table Setting 
+//-----------------------------------------------
+wriu -w 0x31021c  0x0000
+wriu -w 0x31031c  0x0000
+wriu -w 0x31041c  0x0000
+wriu -w 0x31051c  0x0000
+wriu -w 0x31061c  0x0000
+wriu -w 0x31071c  0x0000
+wriu -w 0x31081c  0x0000
+wriu -w 0x31091c  0x0000
+wriu -w 0x310212  0x0000
+wriu -w 0x310312  0x0000
+wriu -w 0x310412  0x0000
+wriu -w 0x310512  0x0000
+wriu -w 0x310612  0x0000
+wriu -w 0x310712  0xffff
+wriu -w 0x310812  0xffff
+wriu -w 0x310912  0xffff
+wriu -w 0x310204  0x0080
+wriu -w 0x310304  0x0080
+wriu -w 0x310404  0x0080
+wriu -w 0x310504  0x0080
+wriu -w 0x310604  0x0080
+wriu -w 0x310704  0x0080
+wriu -w 0x310804  0x0080
+wriu -w 0x310904  0x0080
+wriu -w 0x310230  0x0019
+wriu -w 0x310330  0x0019
+wriu -w 0x310430  0x0019
+wriu -w 0x310530  0x0019
+wriu -w 0x310630  0x0019
+wriu -w 0x310730  0x0019
+wriu -w 0x310830  0x0019
+wriu -w 0x310930  0x0019
+wriu -w 0x310538  0x0000
+wriu -w 0x3105de  0xffff
+wriu -w 0x310638  0x0000
+wriu -w 0x3106de  0xffff
+wriu -w 0x310738  0x0000
+wriu -w 0x3107de  0xffff
+wriu -w 0x310838  0x0000
+wriu -w 0x3108de  0xffff
+wriu -w 0x310938  0x0000
+wriu -w 0x3109de  0xffff
+wriu -w 0x161500  0x0000
+wriu -w 0x161520  0x1010
+wriu -w 0x161522  0x0808
+wriu -w 0x161524  0x3030
+wriu -w 0x161526  0x1010
+wriu -w 0x161528  0x0808
+wriu -w 0x16152a  0x0808
+wriu -w 0x16152c  0x0808
+wriu -w 0x16152e  0x0404
+wriu -w 0x161502  0x0320
+wriu -w 0x161504  0x0000
+wriu -w 0x161506  0x0000
+wriu -w 0x16150c  0x1f0f
+wriu -w 0x16150e  0x3f0f
+wriu -w 0x16150a  0xfe00
+wriu -w 0x161510  0xaaab
+wriu -w 0x161512  0xaffa
+wriu -w 0x161530  0xaaa3
+wriu -w 0x161532  0x8aaa
+wriu -w 0x161534  0x0000
+wriu -w 0x1615e2  0xffff
+wriu -w 0x1615e8  0xfffe
+wriu -w 0x1615e4  0x000e
+wriu -w 0x1615d0  0x01f0
+
+//####################################################################################################
+//                                                                                                    
+//                                      Unmask MIU BIST                                               
+//                                                                                                    
+//####################################################################################################
+wriu -w 0x1615e6  0x7ffe
+wriu -w 0x1012fe  0xa004
