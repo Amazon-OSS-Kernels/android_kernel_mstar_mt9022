@@ -1,0 +1,98 @@
+/dts-v1/;
+/plugin/; /* allow undefined references and record them */
+
+/ {
+	fragment@0 {
+		target = <&soc_mt5889>;
+		__overlay__ {
+			android {
+				dtbo_overlay = "__overlay_success";
+				dtbo_addNode = "__AddNode_success";
+			};
+			android_test {
+				dtbo_addSubeNode = "__adddd_subeNode_property";
+			};
+
+		};
+	};
+
+
+	fragment@1 {
+	target = <&mtktv_regulator>;
+	__overlay__ {
+	/* gpio regulator */
+			regulator-type = "gpio";
+			regulator-level = <4>;
+			regulator-parm {
+				control_0 {
+					power = <95>;
+					pins = <2>;
+					gpio_num = <51 52>;
+					gpio_mode = <1 0>;
+				};
+				control_1 {
+					power = <100>;
+					pins = <2>;
+					gpio_num = <51 52>;
+					gpio_mode = <1 1>;
+				};
+				control_2 {
+					power = <110>;
+					pins = <2>;
+					gpio_num = <51 52>;
+					gpio_mode = <0 0>;
+				};
+				control_3 {
+					power = <115>;
+					pins = <2>;
+					gpio_num = <51 52>;
+					gpio_mode = <0 1>;
+				};
+			};
+		};
+	};
+
+	fragment@2 {
+	target = <&cpu_opp_table>;
+	__overlay__ {
+
+		boost-0 = <1300000000>;
+		boost-1 = <1300000000>;
+		boost-2 = <1300000000>;
+		boost-3 = <1300000000>;
+		boost-4 = <1300000000>;
+
+			opp-800000000 {
+				opp-hz = /bits/ 64 <800000000>;
+				opp-microvolt = <950000>;
+				opp-corner-offset = <0>;
+			};
+			opp-1000000000 {
+				opp-hz = /bits/ 64 <1000000000>;
+				opp-microvolt = <1000000>;
+				opp-corner-offset = <50000>;
+			};
+			opp-1300000000 {
+				opp-hz = /bits/ 64 <1300000000>;
+				opp-microvolt = <1150000>;
+				opp-corner-offset = <50000>;
+			};
+		};
+	};
+
+	fragment@3 {
+	target = <&backlight>;
+	__overlay__ {
+		bl_ctrl_inverse = <0>;
+		};
+	};
+
+	fragment@4 {
+	target = <&keypad>;
+	__overlay__ {
+			key_1 {
+				linux,code = <0xfc>;
+			};
+		};
+	};
+};

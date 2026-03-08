@@ -1,0 +1,54 @@
+/dts-v1/;
+/plugin/;
+
+/ {
+	fragment@0 {
+		target = <&soc_mt5889>;
+		__overlay__ {
+			android {
+				dtbo_overlay = "__overlay_success";
+				dtbo_addNode = "__AddNode_success";
+			};
+			android_test {
+				dtbo_addSubeNode = "__adddd_subeNode_property";
+			};
+
+		};
+	};
+
+
+	fragment@1 {
+	target = <&mtktv_regulator>;
+	__overlay__ {
+	/* gpio regulator */
+			regulator-type = "gpio";
+			regulator-level = <2>;
+			regulator-parm {
+				control_0 {
+					power = <90>;
+					pins = <2>;
+					gpio_num = <51 52>;
+					gpio_mode = <0 0>;
+				};
+				control_1 {
+					power = <95>;
+					pins = <2>;
+					gpio_num = <51 52>;
+					gpio_mode = <0 1>;
+				};
+				control_2 {
+					power = <105>;
+					pins = <2>;
+					gpio_num = <51 52>;
+					gpio_mode = <1 0>;
+				};
+				control_3 {
+					power = <110>;
+					pins = <2>;
+					gpio_num = <51 52>;
+					gpio_mode = <1 1>;
+				};
+			};
+		};
+	};
+};
