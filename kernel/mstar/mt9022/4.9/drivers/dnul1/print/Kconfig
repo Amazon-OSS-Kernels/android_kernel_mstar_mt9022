@@ -1,0 +1,10 @@
+#
+# dnul1 device driver configuration
+#
+
+config DNUL1_LOG_PRINT
+	tristate "log output device driver"
+	help
+	  log output device driver
+	  for montana
+
