@@ -1,0 +1,25 @@
+/* SPDX-License-Identifier: (GPL-2.0-only OR BSD-3-Clause) */
+/*
+ * Copyright (c) 2020 MediaTek Inc.
+ */
+
+#ifndef _MSTAR_ADDR_INC_
+#define _MSTAR_ADDR_INC_
+
+MS_BUS_MIU1_0768M                       = 0xD0000000
+MS_BUS_MIU1_0512M                       = 0xC0000000
+MS_BUS_MIU1_0256M                       = 0xB0000000
+MS_BUS_MIU1_0000M                       = 0xA0000000
+MS_BUS_MIU0_1792M                       = 0x90000000
+MS_BUS_MIU0_1536M                       = 0x80000000
+MS_BUS_MIU0_1280M                       = 0x70000000
+MS_BUS_MIU0_1024M                       = 0x60000000
+MS_BUS_MIU0_0768M                       = 0x50000000
+MS_BUS_MIU0_0512M                       = 0x40000000
+MS_BUS_MIU0_0256M                       = 0x30000000
+MS_BUS_MIU0_0000M                       = 0x20000000
+MS_BUS_RIU_ADDR                         = 0x1F000000
+MS_BUS_XIU_SPI_ADDR                     = 0x14000000
+MS_BUS_BOOT_ADDR                        = 0x00000000
+
+#endif

@@ -1,0 +1,90 @@
+CFLAGS += -I$(srctree)/inc/MT5889/board -I$(srctree)/src -I$(srctree)/src/MT5889/include
+AFLAGS += -I$(srctree)/inc/MT5889/board -I$(srctree)/src -I$(srctree)/src/MT5889/include
+
+extra-y += sboot.lds
+ifneq ($(CONFIG_MSTAR_BUILD_TEE_LOADER_DAT), y)
+ifeq ($(CONFIG_TEE_LOADER),y)
+lib-y += TEE_loader.o
+lib-y += reeloader_entry.o
+ifeq ($(CONFIG_ENABLE_RPMBPROGRAMMER),y)
+lib-y += RPMBProg.o
+endif
+endif
+ifeq ($(CONFIG_AUTH_BY_TLRSAKEY),y)
+lib-y += RSA_TLPUB.o
+endif
+ifeq ($(CONFIG_DECRYPT_BY_TLAESKEY),y)
+lib-y += AES_TLENC.o
+endif
+lib-y += boot.o
+lib-y += bootram.o
+lib-y += bootram_cus_uboot2.o
+
+ifeq ($(CONFIG_MSTAR_ROM_BOOT_WITH_EMMC_FLASH), y)
+ifeq ($(CONFIG_DOUBLE_MBOOT), y)
+lib-y += bootram_hash.o
+endif
+lib-y += mboot_double.o
+endif
+lib-y += bootrom_secure.o
+lib-y += bootrom.o
+ifneq ($(CONFIG_MSTAR_TITANIA_BD_FPGA),y)
+lib-y += bootrom_pll.o
+lib-y += bootrom_usb.o
+endif
+lib-y += bootrom_clock.o
+
+ifeq ($(CONFIG_ENABLE_MIU_SCRIPT_AUTOGEN), y)
+lib-y += bootrom_miu_c.o
+lib-y += bootrom_miu_common.o
+ifeq ($(CONFIG_ENABLE_MIU_SCRIPT_RELOAD), y)
+lib-y += bootrom_miu_MT5889.o
+endif
+else
+lib-y += bootrom_miu.o
+lib-y += bootrom_data_miu.o
+
+ifeq ($(CONFIG_MSTAR_STR_ENABLE), y)
+lib-y += bootrom_data_miu_str.o
+lib-y += bootrom_miu_str.o
+endif
+endif
+
+lib-y += bootrom_peripheral.o
+
+lib-y += bootrom_cache.o
+lib-y += drvPadConf.o
+
+lib-y += apiBDMA.o
+//lib-y += arm_compile.o
+lib-y += _dvmd_tls.o
+lib-y += _udivsi3.o
+lib-y += _ashldi3.o
+
+lib-y-release += drvPadConf.o
+lib-y-release += bootrom_miu.o
+lib-y-release += bootrom_data_miu.o
+
+ifeq ($(CONFIG_MSTAR_STR_ENABLE), y)
+lib-y-release += bootrom_miu_str.o
+lib-y-release += bootrom_data_miu_str.o
+endif
+
+ifeq ($(CONFIG_ENABLE_AUTO_DQS), y)
+lib-y += bootrom_dqs.o
+endif
+else
+lib-y += bootram.o
+lib-y += apiBDMA.o
+lib-y += _dvmd_tls.o
+lib-y += _udivsi3.o
+lib-y += _ashldi3.o
+endif
+
+ifeq ($(CONFIG_ONEBIN_ENABLE),y)
+lib-y += drvLoadTable.o
+endif
+
+ifeq ($(CONFIG_VAD_MODE_ENABLE),y)
+lib-y += bootrom_vad.o
+endif
