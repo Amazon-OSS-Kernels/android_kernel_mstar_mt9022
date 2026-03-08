@@ -2801,8 +2801,8 @@ void BootRom_MiuDdrDqs(u8 u8MiuDev)
 		MHal_MIU_WritReg16_sub01(sub0_u16RegMiuDtopE,  sub1_u16RegMiuDtopE,  0x14, 0x0001); // [0] : reg_auto_ref_off = 1
 		delayus_ddr(10);
 
-		//MHal_MIU_WritReg16(sub0_u16RegMiuDtop, 0x30, (MHal_MIU_ReadReg16(sub0_u16RegMiuDtop, 0x30) | 0xc000) );//[15] : reg_rw_switch_en= 0, bug fixed at 20200316
-		//MHal_MIU_WritReg16(sub1_u16RegMiuDtop, 0x30, (MHal_MIU_ReadReg16(sub1_u16RegMiuDtop, 0x30) | 0xc000) );//[15] : reg_rw_switch_en= 0, bug fixed at 20200316
+		MHal_MIU_WritReg16(sub0_u16RegMiuDtop, 0x30, (MHal_MIU_ReadReg16(sub0_u16RegMiuDtop, 0x30) | 0xc000) );//[15] : reg_rw_switch_en= 0, bug fixed at 20200316
+		MHal_MIU_WritReg16(sub1_u16RegMiuDtop, 0x30, (MHal_MIU_ReadReg16(sub1_u16RegMiuDtop, 0x30) | 0xc000) );//[15] : reg_rw_switch_en= 0, bug fixed at 20200316
 
     MHal_MIU_WritReg16(sub0_u16RegMiuDtopE, 0x14, (MHal_MIU_ReadReg16(sub0_u16RegMiuDtopE, 0x14) & ~0x0001)); //[00] : reg_auto_ref_off = 0
 

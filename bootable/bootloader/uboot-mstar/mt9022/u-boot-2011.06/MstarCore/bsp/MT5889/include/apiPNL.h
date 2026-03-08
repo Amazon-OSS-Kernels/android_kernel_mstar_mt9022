@@ -178,12 +178,6 @@ extern "C" {
 
 #define ST_PNL_TCON_INIT_SETTING_VERSION                 (2)
 
-#define MIX_DIM_CHANNEL_NUM_MAX                          (4)
-
-#define ST_PNL_CONTROL_SKEW_VERSION                 (1)
-
-#define ST_PNL_CONTROL_MPLL_BANDWIDTH_VERSION                 (1)
-
 //----------------------------
 // Debug Switch
 //----------------------------
@@ -626,25 +620,6 @@ typedef enum
     E_PNL_FILE_PATH_MAX,
 }E_PNL_FILE_PATH;
 
-typedef enum
-{
-    E_PNL_Skew_Lv_0 ,
-    E_PNL_Skew_Lv_1 ,
-    E_PNL_Skew_Lv_2 ,
-    E_PNL_Skew_Lv_3 ,
-    E_PNL_Skew_Lv_max,
-}EN_PNL_SKEW_LEVEL;
-
-
-typedef enum
-{
-    E_PNL_MPLL_BW_1 ,
-    E_PNL_MPLL_BW_0_75 ,
-    E_PNL_MPLL_BW_0_5 ,
-    E_PNL_MPLL_BW_max,
-}EN_PNL_MPLL_BW_LEVEL;
-
-
 typedef struct _stPNL_Init_LocalDimming_Parameters
 {
     E_PNL_LOCALDIMMING_RETURN_TYPE ePnlLDType;
@@ -744,7 +719,6 @@ typedef struct
                                       MS_U8* pu8GammaTab[3],
                                       APIPNL_GAMMA_MAPPEING_MODE Gamma_Map_Mode ) ;
 }XC_PNL_OBJ;
-
 
 /// A panel struct type used to specify the panel attributes, and settings from Board layout
 typedef struct __attribute__((packed))
@@ -938,23 +912,6 @@ typedef struct __attribute__((packed))
     MS_U8   m_u8OptP6;
     MS_U8   m_u8OptP7;
     /**** OLED param end ****/
-
-    //Mix dimming setting start
-    MS_BOOL m_bMixPwmEnable;
-    MS_U8 m_u8MixPwmChaNum;
-    MS_U32 m_u32MixPwmUnit;
-    MS_U8 m_u8MixPwmCha[MIX_DIM_CHANNEL_NUM_MAX];
-    MS_BOOL m_bMixPwmPolarity[MIX_DIM_CHANNEL_NUM_MAX];
-    MS_U32 m_u32MixPwmPeriod[MIX_DIM_CHANNEL_NUM_MAX];
-    MS_U16 m_u16MixPwmDiv[MIX_DIM_CHANNEL_NUM_MAX];
-    MS_U32 m_u32MixPwmShift[MIX_DIM_CHANNEL_NUM_MAX];
-    MS_U32 m_u32MixPwmOn[MIX_DIM_CHANNEL_NUM_MAX];
-    MS_U32 m_u32MixPwmMin[MIX_DIM_CHANNEL_NUM_MAX];
-    MS_U32 m_u32MixPwmMax[MIX_DIM_CHANNEL_NUM_MAX];
-    MS_U32 m_u32MixPwmStart[MIX_DIM_CHANNEL_NUM_MAX];
-    MS_U32 m_u32MixPwmEnd[MIX_DIM_CHANNEL_NUM_MAX];
-    //Mix dimming setting end
-
 } PanelType;
 
 //Display information
@@ -1052,8 +1009,6 @@ typedef enum
     E_PNL_MIPI_DCS_COMMAND,
     E_PNL_CUST_IC_POWER_ON,
     E_PNL_CUST_IC_POWER_OFF,
-    E_PNL_CONTROL_SKEW_CHANNEL,
-    E_PNL_CONTROL_MPLL_BANDWIDTH,
     E_PNL_SETTING_CMD_NUM,
     E_PNL_SETTING_CMD_MAX = E_PNL_SETTING_CMD_NUM,
 }E_PNL_SETTING;
@@ -1078,21 +1033,6 @@ typedef struct  DLL_PACKED
     MS_U16 u16Swing_Level;         /// Swing value to set
     MS_U16 u16Channel_Select;      /// Swing channel to set
 }ST_PNL_CONTROL_OUT_SWING_CHANNEL;
-
-typedef struct  DLL_PACKED
-{
-    MS_U32 u32Version;             /// Version of current structure.
-    MS_U32 u32Length;              /// Length of current structure.
-    MS_U16 u16Skew_Ch;             /// Skew Channel
-    EN_PNL_SKEW_LEVEL eSkew_Lv;  /// Skew Level
-}ST_PNL_CONTROL_SKEW;
-
-typedef struct  DLL_PACKED
-{
-    MS_U32 u32Version;             /// Version of current structure.
-    MS_U32 u32Length;              /// Length of current structure.
-    EN_PNL_MPLL_BW_LEVEL eMpll_Bw_Lv;  /// mpll bandwidth level
-}ST_PNL_CONTROL_MPLL_BANDWIDTH;
 
 typedef struct DLL_PACKED
 {

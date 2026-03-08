@@ -480,7 +480,7 @@ wriu -w 0x152b80  0x80f0
 wriu -w 0x101234  0xaf08
 wriu -w 0x101236  0x8808
 wriu -w 0x101238  0x000f
-wriu -w 0x101230  0x1020 // src diff
+wriu -w 0x101230  0xd020
 //=====================================================================
 //miu_pre_inivec_dig setting start
 //=====================================================================
@@ -494,7 +494,7 @@ wriu -w 0x152c80  0x80f0
 wriu -w 0x100634  0xaf08
 wriu -w 0x100636  0x8808
 wriu -w 0x100638  0x000f
-wriu -w 0x100630  0x1020 // src diff
+wriu -w 0x100630  0xd020
 //####################################################################################################
 //                                                                                                    
 //                                      MIU SW reset                                                  
@@ -671,7 +671,7 @@ wriu -w 0x152bdc  0x000a
 wriu -w 0x101234  0xaf08
 wriu -w 0x101236  0x8808
 wriu -w 0x101238  0x000f
-wriu -w 0x101230  0x1020 // src diff
+wriu -w 0x101230  0xd020
 wriu -w 0x10122e  0x000f
 wriu -w 0x152ba0  0xf2f0
 wriu -w 0x152ba8  0x0300
@@ -683,7 +683,7 @@ wriu -w 0x152cdc  0x000a
 wriu -w 0x100634  0xaf08
 wriu -w 0x100636  0x8808
 wriu -w 0x100638  0x000f
-wriu -w 0x100630  0x1020 // src diff
+wriu -w 0x100630  0xd020
 wriu -w 0x10062e  0x000f
 wriu -w 0x152ca0  0xf2f0
 wriu -w 0x152ca8  0x0300

@@ -161,12 +161,10 @@ int amzn_boot(cmd_tbl_t *cmdtp, int flag, int argc, char *const argv[])
 	} else if (!strncmp(argv[1], "transition", 9)) {
 		run_command("mmc erase.p dkernel", 0);
 		run_command("mmc erase.p dfs", 0);
-		run_command("mmc erase.p diag_vendor", 0);
 		run_command("mmc erase.p diag_userdata", 0);
 
 		run_command("mmc remove dkernel", 0);
 		run_command("mmc remove dfs", 0);
-		run_command("mmc remove diag_vendor", 0);
 		run_command("mmc remove diag_userdata", 0);
 
 		run_command("mmc remove userdata", 0);

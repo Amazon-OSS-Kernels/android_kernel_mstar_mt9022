@@ -2163,13 +2163,15 @@ int do_boot_led_init(cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[])
     ePowerMode = msAPI_Power_QueryPowerOnMode();
 
     UBOOT_INFO("%s: is_quiescent_mode:%d\n", __FUNCTION__, is_quiescent_mode());
-    UBOOT_DEBUG("%s: ePowerMode:%d\n", __FUNCTION__, ePowerMode);
-    UBOOT_DEBUG("%s: stBootMode:%d\n", __FUNCTION__, stBootMode);
 
-    // #NAVADA-104, use "led_pwm 0" cmd to init PAD_PWM_PM as pwm mode
-    run_command("led_pwm 0", 0);
+    if (is_quiescent_mode() == 1) {
 
-    if (!is_quiescent_mode()) {
+        run_command("led_pwm_pattern light_percentage 15", 0);
+
+    } else if (ePowerMode != EN_POWER_AC_BOOT) {
+        // Only AC boot to standby will match this case
+        // Fast STR does not enter uboot
+        // Pattern: breath(0xbd), breath speed: 0xaa
         run_command("led_pwm_pattern breath 0xaa", 0);
     }
     UBOOT_TRACE("OK\n");

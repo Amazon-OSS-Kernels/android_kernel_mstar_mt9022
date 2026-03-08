@@ -5137,12 +5137,6 @@ static void _msAPI_Scaler_SetPanelVCC(MS_BOOL bEnable)
 {
     if(bEnable)
     {
-#if (CONFIG_TV_CHIP==1)
-        if(is_quiescent_mode() && !isBootToRecovery()) {
-            UBOOT_DEBUG("[%s] skip Panel_VCC_ON\n", __func__);
-            return 0;
-        }
-#endif
 #if defined (CONFIG_ONESN_ENABLE)
         OneSN_Panel_VCC_ON();
 #else
