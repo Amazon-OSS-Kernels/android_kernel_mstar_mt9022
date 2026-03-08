@@ -1,0 +1,261 @@
+
+//------------------------------------------------------------------------------------
+// IP: CPU
+// Owner: jupic.chen
+// Status: done
+//------------------------------------------------------------------------------------
+
+wriu    0x101DF8    0x01        //Set CPU clock MUX to ARMPLL clk
+
+//------------------------------------------------------------------------------------
+// IP: clk_mcu, uart, spi
+// Owner: chung-min.shiao
+// Status: done
+//------------------------------------------------------------------------------------
+
+//                                //Secure R2
+//wriu    0x10337A    0x10        //Set CLK_R2_SECURE to 240MHz (Enabled)
+
+                                //MCU
+swch 3
+wriu -w 0x000E40    0x8438      //Set CLK_MCU to 216MHz (Enabled)
+                                //Set CLK_SPI to 54MHz (Enabled)
+//wriu    0x000E40    0xa4        //Set CLK_MCU to 24MHz (Enabled) for LGE
+
+swch 4
+wriu    0x100B21    0x00        //Set CLK_MCU to 216MHz (Enabled)   keyword:p:01:0x04
+wriu    0x100B20    0x01        //Set MCU clock to CLK_MCU
+
+wriu    0x100B27    0x0C        //Set CLK_UART0 to 123MHz (Enabled)
+wriu    0x100B28    0x0C        //Set CLK_UART1 to 123MHz (Enabled)
+wriu    0x100B29    0x0C        //Set CLK_UART2 to 123MHz (Enabled)
+wriu    0x100B32    0x0C        //Set CLK_UART3 to 123MHz (Enabled)
+wriu    0x100B33    0x0C        //Set CLK_UART4 to 123MHz (Enabled)
+
+                                //SPI Flash
+wriu    0x100B2C    0x04        //Set CLK_SPI to 54MHz
+wriu    0x100B2C    0x44        //Set CLK_SPI to 54MHz (Enabled)
+wriu    0x100B2E    0x04        //Set CLK_SPI_M to 48MHz (Enabled)
+wriu    0x100B2E    0x24        //Set CLK_SPI_M to 48MHz
+
+//------------------------------------------------------------------------------------
+// IP: clk_miu/clk_miu_256bus
+// Owner: liszt.hsu
+// Status: done
+//------------------------------------------------------------------------------------
+
+wriu    0x100B3E    0x00        //block clk_miu_* gated
+wriu -w 0x100B3A    0x0c08      //switch clk_miu/clk_miu_256bus to MIU128PLL	//reg_ckg_miu[4:0]
+
+//------------------------------------------------------------------------------------
+// IP: clk_ddr
+// Owner: yihao.lo
+// Status: done
+//------------------------------------------------------------------------------------
+
+                                //MIU
+//wriu    0x100B3C    0x02        //switch clk_miu_rec clock freq
+//wriu    0x100B3D    0x01        //switch clk_miu_rec clock freq
+//wriu    0x100B3E    0x00        //Set CLK_MIU to 216MHz (Enabled)
+
+//------------------------------------------------------------------------------------
+// IP: clk_vd
+// Owner: book.weng
+// Status: done
+//------------------------------------------------------------------------------------
+
+                                //VD
+wriu    0x100B40    0x00        //Set VD clock source to VD_ADC_CLK (Enabled)
+wriu    0x100B41    0x01        //Set CLK_VD (Disabled)
+
+//------------------------------------------------------------------------------------
+// IP: clk_vdmcu
+// Owner: chung-min.shiao
+// Status: done
+//------------------------------------------------------------------------------------
+
+                                //VDMCU
+wriu    0x100B42    0x11        //Set CLK_VDMCU to 108MHz (Disabled)
+//------------------------------------------------------------------------------------
+// IP: clk_vd
+// Owner: book.weng
+// Status: done
+//------------------------------------------------------------------------------------
+
+wriu    0x100B44    0x01        //Set CLK_MCU_MAIL0 to CLK_MCU (Disabled)
+wriu    0x100B45    0x01        //Set CLK_MCU_MAIL1 to CLK_MCU (Disabled)
+wriu    0x100B46    0x01        //Set CLK_VD2X (Disabled)
+wriu    0x100B47    0x01        //Set CLK_VD32FSC to VD_ADC_CLK (Disabled)
+
+//                                //VE
+//wriu    0x100B48    0x01        //Set CLK_VE to 27MHz (Disabled)
+//wriu    0x100B49    0x09        //Set CLK_VEDAC to 108MHz (Disabled)
+//wriu    0x100B4A    0x01        //Set CLK_VE_IN to CLK_ADC (Disabled)
+//wriu    0x100B4C    0x01        //Set CLK_DACA2 to VIF clock (Disabled)
+//wriu    0x100B4D    0x01        //Set CLK_DACB2 to VIF clock (Disabled)
+
+
+//------------------------------------------------------------------------------------
+// IP: clk_tsp
+// Owner: binlin.chu
+// Status: done
+//------------------------------------------------------------------------------------
+
+                                //TSP
+wriu    0x100B54    0x11        //Set CLK_TSP to 172MHz (Disabled),Set CLK_PARSER to 192MHz (Disabled)
+
+
+//------------------------------------------------------------------------------------
+// IP: clk_vd_mheg5
+// Owner: chung-min.shiao
+// Status: done
+//------------------------------------------------------------------------------------
+
+                                //VD_MHEG5
+wriu    0x100B60    0x01        //Set CLK_VD_MHEG5 to miu128pll (Disabled)
+
+//------------------------------------------------------------------------------------
+// IP: clk_jpd
+// Owner: ethan.chang
+// Status: done
+//------------------------------------------------------------------------------------
+
+                                //JPD
+//wriu    0x100B6A    0x01        //Set CLK_JPD to 216MHz (Disabled)
+wriu    0x100B6B    0x01        //Set CLK_NJPD to 144MHz (Disabled)
+
+//------------------------------------------------------------------------------------
+// IP: clk_gop
+// Owner: charley.chang
+// Status: done
+//------------------------------------------------------------------------------------
+
+                                //GOP
+wriu    0x100B80    0x00        //Set CLK_GOPG0 to clk_odclk_p (Enabled)
+wriu    0x100B81    0x00        //Set CLK_GOPG1 to clk_odclk_p (Enabled)
+wriu    0x100B82    0x00        //Set CLK_GOPG2 to clk_odclk_p (Enabled)
+wriu    0x100Bfe    0x00        //clk_gopg0_mg[3:0] clk_ggopg2_mg[7:4], selec their own clock
+
+//wriu    0x100B83    0x01        //Set CLK_GOPD to CLK_ODCLK (Enabled)
+//wriu    0x100B84    0x00        //Set CLK_GOPG3 to clk_odclk_p (Enabled)
+//wriu    0x100B86    0x00        //Set CLK_PSRAM0 (Enabled)
+//wriu    0x100B87    0x00        //Set CLK_PSRAM1 (Enabled)
+//wriu -w 0x100B88    0x4000      // gop scaling lb clk: [15:12][11:8][7:4][3:0]
+wriu -w 0x100B8A    0x0000      // gop2 lb[7:4], gop1 lb[3:0], selec their own clock
+
+//------------------------------------------------------------------------------------
+// IP: clk_ge
+// Owner: francis.tai
+// Status: done
+//------------------------------------------------------------------------------------
+
+                                //GE
+wriu    0x100B90    0x00        //Set CLK_GE to 128bit MIU clock (Enabled)
+
+
+//------------------------------------------------------------------------------------
+// IP: clk_dc
+// Owner: joeanna.chao
+// Status: done
+//------------------------------------------------------------------------------------
+
+
+                                //MVOP
+wriu    0x100B98    0x01        //Set CLK_DC0 to synchronous mode (Disabled)
+wriu    0x100B99    0x01        //Set CLK_DC1 to synchronous mode (Disabled)
+wriu    0x100B9A    0x01        //Set CLK_SUB_DC0 to synchronous mode (Disabled)
+wriu    0x100B9B    0x01        //Set CLK_SUB_DC1 to synchronous mode (Disabled)
+
+//------------------------------------------------------------------------------------
+// IP: clk_sc
+// Owner: david.shih
+// Status: done
+//------------------------------------------------------------------------------------
+
+                                //Scaler
+//wriu -w 0x100B9C    0x0808      //turn on clk_edclk -> 345
+wriu -w 0x100BA4    0x0000      //turn on [12:8] clk_fclk -> 620_ssc
+wriu -w 0x100BA2    0x4000      //turn on [15:12] clk_feclk2 -> clk_fclk
+
+wriu -w 0x100BA6    0x0004      //turn on clk_odclk
+
+wriu -w 0x100BAA    0x0000	// idclk_f2 selection -> adc
+
+//------------------------------------------------------------------------------------
+// IP: clk_fclk_frx_2x
+// Owner: Kasper.Pan
+// Status:done
+//------------------------------------------------------------------------------------
+
+wriu 0x103377    0x0C //690_frc_ssc
+
+//------------------------------------------------------------------------------------
+// IP: clk_emac
+// Owner: cs.yu
+// Status: done
+//------------------------------------------------------------------------------------
+
+                                //EMAC
+wriu    0x100BC0    0x00        //Set CLK_EMAC_AHB to 123MHz (Enabled)
+wriu    0x100BC1    0x00        //Set CLK_EMAC_RX to CLK_EMAC_RX_in (25MHz) (Enabled)
+wriu    0x100BC2    0x00        //Set CLK_EMAC_TX to CLK_EMAC_TX_IN (25MHz) (Enabled)
+wriu    0x100BC3    0x00        //Set CLK_EMAC_TX_REF to CLK_EMAC_TX_IN (50MHz) (Enabled)
+wriu    0x100BC4    0x00        //Set CLK_EMAC_RX_REF to CLK_EMAC_RX_IN (50MHz) (Enabled)
+
+
+//------------------------------------------------------------------------------------
+// IP: clk_sdio
+// Owner: bradd.huang
+// Status: done
+//------------------------------------------------------------------------------------
+
+                                //SDIO
+wriu    0x100BD2    0x41        // CLK_SDIO gating (Disabled)
+
+//------------------------------------------------------------------------------------
+// IP: clk_aesdma
+// Owner: rick.kang
+// Status: done
+//------------------------------------------------------------------------------------
+
+wriu    0x100A33    0x00       //CLK_AESDMA to 288MHz (Enabled)
+wriu    0x100A33    0x10       //switch mux to CLK_AESDMA
+wriu    0x113DBF    0x00       //switch clk_miu4aesdma
+//------------------------------------------------------------------------------------
+// IP: spi
+// Owner: chung-min.shiao
+// Status: done
+//------------------------------------------------------------------------------------
+
+wriu    0x000AE2    0xFF        //Set CSZ deselect time to 16 SPI clock cycles
+                                //Set CSZ setup time to 16 SPI clock cycles
+wriu    0x000AE3    0x0F        //Set CSZ hold time to 16 SPI clock cycles
+wriu    0x000AE4    0x01        //Enable fast read mode
+wriu    0x000E41    0x04        //Set clock of clk_spi to 54MHz
+wriu    0x000E41    0x44        //Switch clk_spi between clk_mcu_p and clk_ext_xtali_buf
+wriu    0x000E40    0x80        //Set clock of MCU to 170MHz
+
+//------------------------------------------------------------------------------------
+// IP: clk_evd_r2
+// Owner: chung-min.shiao
+// Status: done
+//------------------------------------------------------------------------------------
+
+//wriu    0x101E2B    0xC0        //EVD R2 //removed
+
+//------------------------------------------------------------------------------------
+// IP: HDMI/DMD
+// Owner: og.yang
+// Status:
+//------------------------------------------------------------------------------------
+
+wriu -b 0x112834 0x10 0x10  // [4] reg_en_vco_dig = 0 (864MHz for VIF SSC)
+wriu -b 0x11288f 0x01 0x01  // [8]  reg_ck_mpll_clk_vco_dig_cg_hdmi
+
+//------------------------------------------------------------------------------------
+// IP: clk_rtc
+// Owner:
+// Status:
+//------------------------------------------------------------------------------------
+
+wriu    0x000E44    0x04
