@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: (GPL-2.0-only OR BSD-3-Clause) */
+#
+# Copyright (c) 2020 MediaTek Inc.
+#
 import re
 import os
 import sys
@@ -67,18 +71,10 @@ def Miu_Script_Folder_By_Board_Name(BoardName):
 
 def Miu_Write_Header(OutputBuf):
     now = datetime.datetime.now()
+    OutputBuf.append("/* SPDX-License-Identifier: (GPL-2.0-only OR BSD-3-Clause) */\n")
     OutputBuf.append("/*\n")
-    OutputBuf.append(" * Copyright (c) [" + str(now.year) + "], MediaTek Inc. All rights reserved.\n")
-    OutputBuf.append(" *\n")
-    OutputBuf.append(" * This software/firmware and related documentation (\"MediaTek Software\") are\n")
-    OutputBuf.append(" * protected under relevant copyright laws.\n")
-    OutputBuf.append(" * The information contained herein is confidential and proprietary to\n")
-    OutputBuf.append(" * MediaTek Inc. and/or its licensors.\n")
-    OutputBuf.append(" * Except as otherwise provided in the applicable licensing terms with\n")
-    OutputBuf.append(" * MediaTek Inc. and/or its licensors, any reproduction, modification, use or\n")
-    OutputBuf.append(" * disclosure of MediaTek Software, and information contained herein, in whole\n")
-    OutputBuf.append(" * or in part, shall be strictly prohibited.\n")
-    OutputBuf.append(" */\n")
+    OutputBuf.append(" * Copyright (c) [" + str(now.year) + "], MediaTek Inc.\n")
+    OutputBuf.append(" */\n")    
     OutputBuf.append("\n")
 
 def Miu_AutoGen_bootHeader(SrcPath):
