@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: (GPL-2.0-only OR BSD-3-Clause) */
+#
+# Copyright (c) 2020 MediaTek Inc.
+#
 import re
 import os
 import sys

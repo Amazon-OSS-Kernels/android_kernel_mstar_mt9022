@@ -457,7 +457,7 @@ int do_led_pwm_pattern(cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[]
     }
     else if(strncmp(argv[1], "light", 6) == 0)
     {
-        if (strstr(config_name_buf, "nevada") != NULL)
+        if ((strstr(config_name_buf, "nevada") != NULL) || (strstr(config_name_buf, "colorado_l") != NULL))
         {
             SetPwmLed(LED_PWMGPIO_LIGHT_NEVADA, u8Parameter);
         }
@@ -468,7 +468,7 @@ int do_led_pwm_pattern(cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[]
     }
     else if(strncmp(argv[1], "dark", 5) == 0)
     {
-        if (strstr(config_name_buf, "nevada") != NULL)
+        if ((strstr(config_name_buf, "nevada") != NULL) || (strstr(config_name_buf, "colorado_l") != NULL))
         {
             SetPwmLed(LED_PWMGPIO_DARK_NEVADA, u8Parameter);
         }
@@ -485,7 +485,7 @@ int do_led_pwm_pattern(cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[]
             return 0;
         }
         u8Parameter = simple_strtoul(argv[2], NULL, 16);
-        if (strstr(config_name_buf, "nevada") != NULL)
+        if ((strstr(config_name_buf, "nevada") != NULL) || (strstr(config_name_buf, "colorado_l") != NULL))
         {
             SetPwmLed(LED_PWMGPIO_BLINK_ONCE_AND_ON_NEVADA, u8Parameter);
         }
