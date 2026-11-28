@@ -1,0 +1,4 @@
+#include <BD_MST148B_10NQAT_18115_M7322.h>
+
+#define CONFIG_ENABLE_TCON20            1
+

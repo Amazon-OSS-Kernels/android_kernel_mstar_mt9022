@@ -1,0 +1,95 @@
+
+#include "u_common.h"
+#include "eMMC.h"
+
+typedef struct EMMC_partition2{
+	unsigned short   signature;          /* expected to be EMMC_PARTITION_MAGIC   */
+	unsigned short   sig_pad;            /* reserved */
+	unsigned int     map_count;       /* blocks in partition map   */
+	unsigned int     start_block;       /* abs. starting block # of partition    */
+	unsigned int     block_count;      /* number of blocks in partition  */
+	unsigned char    name[32];          /* partition name   */
+	unsigned char    type[32];           /* string type description */
+} emmc_partition2_t;
+
+struct part_info {
+	const char *name;
+	UINT32 blocks;
+};
+
+#define EMMC_PARTITION_MAGIC    0x5840
+
+/* the table is excerpted from Fusion+Project#FusionProject-PartitionLayout */
+#define KB(x) ((x)*(1024L/eMMC_SECTOR_512BYTE))
+#define MB(x) (KB(x)*1024L)
+
+static struct part_info parts[] = {
+	{ "MBOOT", MB(3) },
+	{ "MPOOL", MB(2) },
+	{ "misc", KB(512) },
+	{ "recovery", MB(32) },
+	{ "boot", MB(20) },
+	{ "optee", MB(6) },
+	{ "armfw", KB(64) },
+	{ "RTPM", KB(256) },
+	{ "dtb", MB(1) },
+	{ "frc", MB(1) },
+	{ "system", MB(1500) },
+	{ "userdata", MB(4601) },
+	{ "cache", MB(100) },
+	{ "vendor", MB(450) },
+	{ "tvservice", MB(160) },
+	{ "tvconfig", MB(32) },
+	{ "tvcertificate", MB(8) },
+	{ "linux_rootfs_a", MB(80) },
+	{ "3rd_a", MB(100) },
+	{ "3rd_rw", MB(150) },
+	{ "vbmeta_a", MB(1) },
+	{ "ciplus", MB(1) },
+	{ "dvbsdb_a", MB(1) },
+	{ "eeprom_a", MB(1) },
+	{ "factory_a", MB(1) },
+	{ "basic_a", MB(1) },
+	{ "cha", MB(1) },
+	{ "chb", MB(1) },
+	{ "upgrade", MB(112) },
+	{ "schedpvr", MB(1) },
+	{ "odm_a", MB(1) }
+};
+
+int BSP_partinfo_write_default(void)
+{
+	int i;
+
+	struct EMMC_partition2 info;
+	struct EMMC_partition2 *buf;
+
+	buf = (struct EMMC_partition2*)calloc(eMMC_SECTOR_512BYTE, 1);
+	memset(&info, 0, sizeof(info));
+	int block = 2*1024/eMMC_SECTOR_512BYTE*1024;
+	for (i=0; i<sizeof(parts)/sizeof(parts[0]); i++) {
+		if (i < 2) { /* skip MBOOT and MPOOL partitions */
+			eMMC_ReadData((UINT8 *)buf, eMMC_SECTOR_512BYTE, 1+i);
+			if (buf->signature != EMMC_PARTITION_MAGIC &&
+					strcmp(buf->name, parts[i].name) != 0) {
+				pr_warn("Check fail: ID %d should be a valid '%s' partition",
+						i+1, parts[i].name);
+				return -1;
+			}
+			block = buf->start_block + buf->block_count;
+		} else {
+			buf->start_block = block;
+			buf->block_count = parts[i].blocks;
+			block += buf->block_count;
+
+			memset(buf->name, 0, sizeof(buf->name));
+			strcpy(buf->name, parts[i].name);
+			eMMC_WriteData((UINT8 *)buf, eMMC_SECTOR_512BYTE, 1+i);
+		}
+	}
+	return 0;
+}
+
+/*
+ * vim: noet
+ */
