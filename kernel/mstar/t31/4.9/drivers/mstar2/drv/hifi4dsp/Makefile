@@ -15,6 +15,11 @@ EXTRA_CFLAGS      +=  -Idrivers/mstar2/include
 subdir-ccflags-y += -I$(srctree)/drivers/mstar2/drv/hifi4dsp/
 subdir-ccflags-y += -I$(srctree)/drivers/mstar2/drv/hifi4dsp/hifi4dsp_audio_ipi/common/framework
 
+# specific options, ipc agent need disable ipi module
+ifeq ($(CONFIG_AMAZON_DSP_IPC_AGENT), y)
+subdir-ccflags-y	+=  -DIPC_DISABLE_IPI
+endif
+
 obj-$(CONFIG_MTK_HIFI4DSP_SUPPORT) += hifi4dsp_spi/
 obj-$(CONFIG_MTK_HIFI4DSP_SUPPORT) += hifi4dsp_load/
 obj-$(CONFIG_MTK_HIFI4DSP_SUPPORT) += hifi4dsp_ipi/

@@ -455,6 +455,12 @@ void _KDrv_LDAlgo_LD_Set_EnergySaving_En(MS_BOOL bEn)
     return;
 }
 
+void _KDrv_LDAlgo_LD_Set_VCOM_En(MS_U8 u8en)
+{
+    _stLDAlgoInterface.fpMDrv_LD_Set_VCOM_En(u8en);
+    return;
+}
+
 void _KDrv_LDAlgo_LD_Set_Compensation_En(MS_U8 u8en)
 {
     _stLDAlgoInterface.fpMDrv_LD_Set_Compensation_En(u8en);
@@ -1189,6 +1195,14 @@ static int _mod_ld_ioctl(struct inode *inode, struct file *filp, unsigned int cm
             ret = copy_from_user(&bEnergySaving_En, (MS_BOOL *)arg, sizeof(bEnergySaving_En));
             _KDrv_LDAlgo_LD_Set_EnergySaving_En(bEnergySaving_En);
             printk("Set bEnergySaving_En : %d\n", bEnergySaving_En);
+            break;
+        }
+        case MDRV_LDM_IOC_SET_VCOM_EN:
+        {
+            MS_U8 u8VcomEn = 0;
+            ret = copy_from_user(&u8VcomEn, (MS_U8 *)arg, sizeof(u8VcomEn));
+            _KDrv_LDAlgo_LD_Set_VCOM_En(u8VcomEn);
+            printk("Set u8VcomEn : %d\n", u8VcomEn);
             break;
         }
         default:

@@ -850,9 +850,9 @@ PM_Result MDrv_PM_Suspend(PM_STATE state)
 			pr_err("MDrv_PM_SetCfg Error \n");
 			break;
 		}
-		if (!strcmp(idme_get_product_name(), "sophia") || !strcmp(idme_get_product_name(), "abc123")) {
+		if (!strcmp(idme_get_product_name(), "sophia") || !strcmp(idme_get_product_name(), "steffi")) {
 			MDRV_PM_DEBUG("Product is %s\n", idme_get_product_name());
-			MHal_PM_WriteReg16(0x1040, 0x01);//Sophia, abc123 IR Header
+			MHal_PM_WriteReg16(0x1040, 0x01);//Sophia, Steffi IR Header
 		} else if (!strcmp(idme_get_product_name(), "abc123") || !strcmp(idme_get_product_name(), "abc123")) {
 			MDRV_PM_DEBUG("Product is %s\n", idme_get_product_name());
 			MHal_PM_WriteReg16(0x1040, 0x00);//abc123, abc123 IR Header

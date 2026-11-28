@@ -1235,6 +1235,16 @@ MS_BOOL HAL_MIU_Kernel_GetProtectInfo(MS_U8 u8MiuDev, MIU_PortectInfo *pInfo)
             {
                 snprintf(buf, MIU_HIT_INFOLEN, "MIU%u Block:%u ClientID:0x%X IP_Name:%s Hitted_Address:0x%X<->0x%X\n", u8MiuDev,
                 pInfo->u8Block, (unsigned int)GET_HIT_CLIENT(ret), clientTbl_name[u8MiuDev][u64SWClientID], u32Address, u32Address + MIU_PROTECT_ADDRESS_UNIT - 1);
+                if ((unsigned int)GET_HIT_CLIENT(ret) == 0x22) //PATCH: DO NOT panic the system when overband client id is GE_RW
+                {
+                    if(printk_ratelimit() == TRUE)
+                        MIU_DEBUG_LOG(KERN_EMERG, E_MIU_DBGLV_EMERG, "%s", buf);
+                    MIU_DEBUG_LOG(KERN_ERR, E_MIU_DBGLV_EMERG, "Force return without kernel panic\n");
+                    //clear log
+                    HAL_MIU_Write2BytesBit(u32Reg+REG_MIU_PROTECT_STATUS, TRUE, REG_MIU_PROTECT_LOG_CLR);
+                    HAL_MIU_Write2BytesBit(u32Reg+REG_MIU_PROTECT_STATUS, FALSE, REG_MIU_PROTECT_LOG_CLR);
+                    return TRUE;
+                }
             }
 
             if(printk_ratelimit() == TRUE)

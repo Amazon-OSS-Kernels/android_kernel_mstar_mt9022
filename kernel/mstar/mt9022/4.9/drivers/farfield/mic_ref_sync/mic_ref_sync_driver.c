@@ -611,6 +611,8 @@ static int device_open(struct inode *inode, struct file *file) {
   unsigned int bit_width = BYTES_PER_SAMPLE * 8;
   unsigned int sample_rate = BASE_SAMPLE_RATE;
   unsigned int mic_gain = 100; // Dmic gain range 0-100, 0.125db per step.
+  unsigned int hpf_switch = 2; // 0 - hpf off, 1 - 1-stage, 2- 2-stage
+  unsigned int hpf_config = 9; // HPF range 1~12
   device_reset();
 
   // prepare dmic capture
@@ -619,6 +621,8 @@ static int device_open(struct inode *inode, struct file *file) {
   mic_capture_set(E_DMIC_CAPTURE_SET_BIT_WIDTH, &bit_width);
   mic_capture_set(E_DMIC_CAPTURE_SET_SAMPLE_RATE, &sample_rate);
   mic_capture_set(E_DMIC_CAPTURE_SET_DMIC_GAIN, &mic_gain);
+  mic_capture_set(E_DMIC_CAPTURE_SET_DMIC_HPF_SWITCH, &hpf_switch);
+  mic_capture_set(E_DMIC_CAPTURE_SET_DMIC_HPF_CONFIG, &hpf_config);
   mic_capture_init();
   mic_capture_start();
 
